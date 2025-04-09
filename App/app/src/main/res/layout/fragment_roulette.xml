@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@android:color/white">
+    android:background="@color/background_dark">
 
     <TextView
         android:id="@+id/tvAppTitle"
@@ -12,23 +12,24 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
         android:text="GetDrunk"
-        android:textColor="#196E37"
+        android:textAlignment="center"
+        android:textColor="#103B2D"
         android:textSize="32sp"
-        android:textStyle="bold"
+        android:textStyle="bold|italic"
+        android:shadowColor="#E0D1D1"
+        android:shadowRadius="3.0"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
-
     <TextView
         android:id="@+id/tvQuestion"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="80dp"
-        android:text="Où est-ce qu'on boit\nce soir ?"
+        android:layout_marginTop="24dp"
+        android:text="Où est-ce qu'on boit ?"
         android:textAlignment="center"
-        android:textColor="#196E37"
-        android:textSize="28sp"
-        android:textStyle="bold"
+        android:textColor="@color/white"
+        android:textSize="24sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/tvAppTitle" />
@@ -39,7 +40,7 @@
         android:layout_height="36dp"
         android:layout_marginTop="16dp"
         android:src="@drawable/ic_arrow_down"
-        android:tint="#196E37"
+        android:tint="@color/accent_green"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/tvQuestion" />
@@ -51,7 +52,7 @@
         android:layout_marginStart="16dp"
         android:layout_marginTop="16dp"
         android:layout_marginEnd="16dp"
-        app:cardBackgroundColor="#F2FFF7"
+        app:cardBackgroundColor="@color/white"
         app:cardCornerRadius="16dp"
         app:cardElevation="0dp"
         app:layout_constraintEnd_toEndOf="parent"
@@ -95,6 +96,7 @@
                         android:layout_marginTop="4dp"
                         android:text="Le Chariot"
                         android:textColor="#000000"
+                        android:textStyle="bold"
                         android:textSize="14sp"/>
 
                     <TextView
@@ -184,14 +186,37 @@
         android:layout_marginStart="24dp"
         android:layout_marginTop="24dp"
         android:layout_marginEnd="24dp"
-        android:backgroundTint="#196E37"
+        android:backgroundTint="@color/button_red"
         android:text="Tirer au sort"
         android:textAllCaps="false"
-        android:textColor="@android:color/white"
+        android:textColor="@color/white"
         android:textSize="16sp"
         app:cornerRadius="8dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/cardViewBars" />
+
+    <TextView
+        android:id="@+id/tvDistance"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="Distance maximum : 500m"
+        android:textColor="@color/white"
+        android:textSize="14sp"
+        app:layout_constraintStart_toStartOf="@+id/btnDraw"
+        app:layout_constraintTop_toBottomOf="@+id/btnDraw" />
+
+    <TextView
+        android:id="@+id/tvChanger"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Changer"
+        android:textColor="@color/white"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toBottomOf="@+id/tvDistance"
+        app:layout_constraintEnd_toEndOf="@+id/btnDraw"
+        app:layout_constraintTop_toTopOf="@+id/tvDistance" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

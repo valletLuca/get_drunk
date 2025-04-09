@@ -7,7 +7,13 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="primary">#14532D</color>
-    <color name="nav_bar_green">#1B5E31</color>
-    <color name="nav_bar_icon_blue">#4F5BD5</color>
+    
+    <!-- Updated color scheme -->
+    <color name="background_dark">#202020</color>
+    <color name="accent_green">#00FF81</color>
+    <color name="button_red">#B20C24</color>
+    <color name="card_pink">#FFCECE</color>
+    <color name="nav_bar_red">#B20C24</color>
+    <color name="text_light">#FFFFFF</color>
+    <color name="text_secondary">#CCCCCC</color>
 </resources>

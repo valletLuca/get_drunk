@@ -59,9 +59,6 @@ public class RouletteFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        if (getActivity() != null) {
-            ((AppCompatActivity) getActivity()).getSupportActionBar().setTitle("Roulette");
-        }
 
         boolean isFirstLaunch = requireContext()
                 .getSharedPreferences("app_preferences", 0)

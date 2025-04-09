@@ -28,7 +28,8 @@ public class MainActivity extends AppCompatActivity {
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        // Masquer la ActionBar (toolbar)
+        // No need to hide the ActionBar since we're using NoActionBar theme
+        // If we still have an ActionBar for some reason, hide it
         if (getSupportActionBar() != null) {
             getSupportActionBar().hide();
         }
