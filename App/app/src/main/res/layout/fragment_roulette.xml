@@ -4,286 +4,194 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F0F0F0"
-    tools:context=".ui.roulette.RouletteFragment">
+    android:background="@android:color/white">
 
     <TextView
-        android:id="@+id/text_homepage"
-        android:layout_width="match_parent"
+        android:id="@+id/tvAppTitle"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="60dp"
-        android:text="Homepage"
-        android:textAlignment="center"
-        android:textColor="#666666"
-        android:textSize="12sp"
+        android:layout_marginTop="24dp"
+        android:text="GetDrunk"
+        android:textColor="#196E37"
+        android:textSize="32sp"
+        android:textStyle="bold"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
     <TextView
-        android:id="@+id/text_getdrunk"
-        android:layout_width="match_parent"
+        android:id="@+id/tvQuestion"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="GetDrunk"
+        android:layout_marginTop="80dp"
+        android:text="Où est-ce qu'on boit\nce soir ?"
         android:textAlignment="center"
-        android:textColor="#14532D"
-        android:textSize="34sp"
+        android:textColor="#196E37"
+        android:textSize="28sp"
         android:textStyle="bold"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/text_homepage" />
+        app:layout_constraintTop_toBottomOf="@+id/tvAppTitle" />
 
-    <androidx.cardview.widget.CardView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="24dp"
-        android:layout_marginTop="40dp"
-        android:layout_marginEnd="24dp"
-        app:cardBackgroundColor="#FFFFFF"
-        app:cardCornerRadius="16dp"
-        app:cardElevation="4dp"
+    <ImageView
+        android:id="@+id/ivArrow"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:layout_marginTop="16dp"
+        android:src="@drawable/ic_arrow_down"
+        android:tint="#196E37"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/text_getdrunk">
+        app:layout_constraintTop_toBottomOf="@+id/tvQuestion" />
 
-        <LinearLayout
+    <androidx.cardview.widget.CardView
+        android:id="@+id/cardViewBars"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginEnd="16dp"
+        app:cardBackgroundColor="#F2FFF7"
+        app:cardCornerRadius="16dp"
+        app:cardElevation="0dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/ivArrow">
+
+        <HorizontalScrollView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="16dp">
+            android:scrollbars="none"
+            android:paddingTop="16dp"
+            android:paddingBottom="16dp">
 
-            <TextView
-                android:id="@+id/text_question"
-                android:layout_width="match_parent"
+            <LinearLayout
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                android:text="Où est-ce qu'on boit ce soir ?"
-                android:textAlignment="center"
-                android:textColor="#000000"
-                android:textSize="20sp" />
+                android:orientation="horizontal">
 
-            <ImageView
-                android:id="@+id/image_arrow"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:layout_gravity="center"
-                android:layout_marginBottom="16dp"
-                android:src="@android:drawable/arrow_down_float" />
+                <!-- Repeated bar cards -->
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:layout_marginStart="16dp">
 
-            <HorizontalScrollView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                    <androidx.cardview.widget.CardView
+                        android:layout_width="80dp"
+                        android:layout_height="80dp"
+                        app:cardCornerRadius="12dp">
+                        <ImageView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:scaleType="centerCrop"
+                            android:src="@drawable/img_bar"/>
+                    </androidx.cardview.widget.CardView>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Le Chariot"
+                        android:textColor="#000000"
+                        android:textSize="14sp"/>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="~350m"
+                        android:textColor="#666666"
+                        android:textSize="12sp"/>
+                </LinearLayout>
 
                 <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal">
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:layout_marginStart="16dp">
 
-                    <LinearLayout
+                    <androidx.cardview.widget.CardView
+                        android:layout_width="80dp"
+                        android:layout_height="80dp"
+                        app:cardCornerRadius="12dp">
+                        <ImageView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:scaleType="centerCrop"
+                            android:src="@drawable/img_bar"/>
+                    </androidx.cardview.widget.CardView>
+
+                    <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:layout_marginEnd="16dp">
-                        
-                        <androidx.cardview.widget.CardView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            app:cardCornerRadius="8dp">
-                            <ImageView
-                                android:id="@+id/bar_image_1"
-                                android:layout_width="70dp"
-                                android:layout_height="70dp"
-                                android:scaleType="centerCrop"
-                                android:src="@android:drawable/ic_menu_gallery" />
-                        </androidx.cardview.widget.CardView>
-                        
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Le Chariot"
-                            android:textSize="12sp"
-                            android:layout_gravity="center"
-                            android:layout_marginTop="4dp"/>
-                            
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="~350m"
-                            android:textSize="12sp"
-                            android:textColor="#14532D"
-                            android:layout_gravity="center"/>
-                    </LinearLayout>
+                        android:layout_marginTop="4dp"
+                        android:text="Le Chariot"
+                        android:textColor="#000000"
+                        android:textSize="14sp"/>
 
-                    <LinearLayout
+                    <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:layout_marginEnd="16dp">
-                        
-                        <androidx.cardview.widget.CardView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            app:cardCornerRadius="8dp">
-                            <ImageView
-                                android:id="@+id/bar_image_2"
-                                android:layout_width="70dp"
-                                android:layout_height="70dp"
-                                android:scaleType="centerCrop"
-                                android:src="@android:drawable/ic_menu_gallery" />
-                        </androidx.cardview.widget.CardView>
-                        
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Le Chariot"
-                            android:textSize="12sp"
-                            android:layout_gravity="center"
-                            android:layout_marginTop="4dp"/>
-                            
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="~350m"
-                            android:textSize="12sp"
-                            android:textColor="#14532D"
-                            android:layout_gravity="center"/>
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:layout_marginEnd="16dp">
-                        
-                        <androidx.cardview.widget.CardView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            app:cardCornerRadius="8dp">
-                            <ImageView
-                                android:id="@+id/bar_image_3"
-                                android:layout_width="70dp"
-                                android:layout_height="70dp"
-                                android:scaleType="centerCrop"
-                                android:src="@android:drawable/ic_menu_gallery" />
-                        </androidx.cardview.widget.CardView>
-                        
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Le Chariot"
-                            android:textSize="12sp"
-                            android:layout_gravity="center"
-                            android:layout_marginTop="4dp"/>
-                            
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="~350m"
-                            android:textSize="12sp"
-                            android:textColor="#14532D"
-                            android:layout_gravity="center"/>
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical">
-                        
-                        <androidx.cardview.widget.CardView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            app:cardCornerRadius="8dp">
-                            <ImageView
-                                android:id="@+id/bar_image_4"
-                                android:layout_width="70dp"
-                                android:layout_height="70dp"
-                                android:scaleType="centerCrop"
-                                android:src="@android:drawable/ic_menu_gallery" />
-                        </androidx.cardview.widget.CardView>
-                        
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Le Chariot"
-                            android:textSize="12sp"
-                            android:layout_gravity="center"
-                            android:layout_marginTop="4dp"/>
-                            
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="~350m"
-                            android:textSize="12sp"
-                            android:textColor="#14532D"
-                            android:layout_gravity="center"/>
-                    </LinearLayout>
+                        android:text="~350m"
+                        android:textColor="#666666"
+                        android:textSize="12sp"/>
                 </LinearLayout>
-            </HorizontalScrollView>
 
-            <Button
-                android:id="@+id/button_tirage"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:backgroundTint="#14532D"
-                android:text="Tirer au sort"
-                android:textColor="#FFFFFF" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center"
-                android:layout_marginTop="8dp">
-                
-                <TextView
-                    android:id="@+id/text_nombre_bars"
+                <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Nombre de bars: 10"
-                    android:textSize="12sp"
-                    android:textColor="#666666"/>
-                
-                <TextView
-                    android:id="@+id/text_modifier"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Changer"
-                    android:textColor="#14532D"
-                    android:textSize="12sp"
-                    android:layout_marginStart="16dp"/>
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginEnd="16dp">
+
+                    <androidx.cardview.widget.CardView
+                        android:layout_width="80dp"
+                        android:layout_height="80dp"
+                        app:cardCornerRadius="12dp">
+                        <ImageView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:scaleType="centerCrop"
+                            android:src="@drawable/img_bar"/>
+                    </androidx.cardview.widget.CardView>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Le Chariot"
+                        android:textColor="#000000"
+                        android:textSize="14sp"/>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="~350m"
+                        android:textColor="#666666"
+                        android:textSize="12sp"/>
+                </LinearLayout>
             </LinearLayout>
-        </LinearLayout>
+        </HorizontalScrollView>
     </androidx.cardview.widget.CardView>
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
-        android:gravity="center"
-        android:orientation="horizontal"
-        app:layout_constraintBottom_toBottomOf="parent">
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnDraw"
+        android:layout_width="0dp"
+        android:layout_height="56dp"
+        android:layout_marginStart="24dp"
+        android:layout_marginTop="24dp"
+        android:layout_marginEnd="24dp"
+        android:backgroundTint="#196E37"
+        android:text="Tirer au sort"
+        android:textAllCaps="false"
+        android:textColor="@android:color/white"
+        android:textSize="16sp"
+        app:cornerRadius="8dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/cardViewBars" />
 
-        <Button
-            android:id="@+id/button_tirage_sort"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="16dp"
-            android:backgroundTint="#14532D"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:text="Tirage au sort"
-            android:textColor="#FFFFFF" />
-
-        <Button
-            android:id="@+id/button_historique"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:backgroundTint="#4B5563"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:text="Historique"
-            android:textColor="#FFFFFF" />
-    </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>
