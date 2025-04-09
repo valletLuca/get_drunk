@@ -49,8 +49,12 @@ Les sous-sections suivantes sont données à titre indicatif et peuvent être ch
 #### Actions du joueur
 
 ### Scénarios
-
 Si pertinent, décrire les scénarios possibles. Possibilité de décrire pas à pas un scénario.
+
+lorsque l'appli est lancée pour la première fois les 13 bars les plus proches sont récupérés, puis l'utilisateur lance la roue ce qui choisit donc un bar. 
+Si l'utilisateur retourne la roue est que le bar séléctionné précédemment fait parti des 13 plus proches il ne paut pas être choisit
+Une partie historique nous permet de re
+
 
 ### Contraintes de développement
 
