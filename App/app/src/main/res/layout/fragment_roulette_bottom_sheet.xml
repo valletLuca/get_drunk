@@ -4,52 +4,69 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#EEFFF4"
-    android:orientation="horizontal"
-    android:paddingHorizontal="?attr/dialogPreferredPadding"
-    app:circularflow_defaultRadius="@android:dimen/system_app_widget_background_radius"
-    app:layout_constraintCircleRadius="@dimen/activity_horizontal_margin">
+    android:background="#FFFFFF"
+    android:paddingHorizontal="24dp"
+    android:paddingVertical="24dp">
 
-    <FrameLayout
+    <TextView
+        android:id="@+id/text_popup_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="POPUP ABUS ALCOOL"
+        android:textColor="#666666"
+        android:textSize="12sp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <androidx.cardview.widget.CardView
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        app:cardBackgroundColor="#EEFFF4"
+        app:cardCornerRadius="8dp"
+        app:cardElevation="0dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/text_popup_title">
 
         <LinearLayout
-            android:layout_width="387dp"
-            android:layout_height="match_parent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:textAlignment="center">
+            android:padding="16dp">
 
             <TextView
                 android:id="@+id/text_avertissement_titre"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
                 android:text="Avertissement !"
                 android:textAlignment="center"
                 android:textColor="#14532D"
-                android:textSize="34sp"
+                android:textSize="20sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/text_avertissement_contenu"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:justificationMode="inter_word"
-                android:text="L’abus d’alcool est dangereux pour la santé, à consommer avec modération. Application réservée aux utilisateurs majeurs. Ne consommez pas d’alcool si vous devez conduire."
-                android:textColor="#14532D" />
+                android:layout_marginTop="8dp"
+                android:text="L'abus d'alcool est dangereux pour la santé, à consommer avec modération. Application réservée aux utilisateurs majeurs. Ne consommez pas d'alcool si vous devez conduire."
+                android:textAlignment="center"
+                android:textColor="#14532D"
+                android:textSize="12sp" />
 
             <Button
                 android:id="@+id/button_accept"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:background="@color/primary"
-                android:backgroundTint="@color/primary"
-                android:text="J'accepte" />
+                android:layout_gravity="center"
+                android:layout_marginTop="16dp"
+                android:backgroundTint="#14532D"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:text="J'accepte"
+                android:textColor="#FFFFFF" />
         </LinearLayout>
-
-    </FrameLayout>
+    </androidx.cardview.widget.CardView>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
