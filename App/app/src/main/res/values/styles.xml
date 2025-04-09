@@ -25,6 +25,18 @@
         <item name="android:windowCloseOnTouchOutside">false</item>
     </style>
 
+    <!-- Style for Bar Result Dialog -->
+    <style name="DialogStyle" parent="Theme.MaterialComponents.Dialog">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.Dialog</item>
+        <item name="android:windowMinWidthMajor">85%</item>
+        <item name="android:windowMinWidthMinor">85%</item>
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowCloseOnTouchOutside">false</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">0.5</item>
+    </style>
+
     <!-- Bottom Sheet Dialog Theme -->
     <style name="BottomSheetDialogTheme" parent="Theme.MaterialComponents.BottomSheetDialog">
         <item name="bottomSheetStyle">@style/BottomSheetStyle</item>
@@ -63,23 +75,15 @@
         <item name="bottomSheetStyle">@style/CustomBottomSheetStyle</item>
     </style>
 
-    <style name="CustomBottomSheetStyle" parent="Widget.MaterialComponents.BottomSheet">
-        <item name="android:background">@color/background_dark</item>
-        <item name="behavior_peekHeight">0dp</item>
-        <item name="behavior_hideable">true</item>
-        <item name="behavior_skipCollapsed">true</item>
-        <item name="behavior_fitToContents">true</item>
-        <item name="shapeAppearance">@style/ShapeAppearanceBottomSheet</item>
-        <item name="backgroundTint">@color/background_dark</item>
-        <item name="elevation">8dp</item>
+    <style name="CustomBottomSheetStyle" parent="Widget.MaterialComponents.BottomSheet.Modal">
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearanceBottomSheet</item>
     </style>
     
     <style name="ShapeAppearanceBottomSheet" parent="">
-        <item name="cornerFamily">rounded</item>
-        <item name="cornerSizeTopRight">28dp</item>
-        <item name="cornerSizeTopLeft">28dp</item>
-        <item name="cornerSizeBottomRight">0dp</item>
-        <item name="cornerSizeBottomLeft">0dp</item>
+        <item name="cornerFamilyTopLeft">rounded</item>
+        <item name="cornerFamilyTopRight">rounded</item>
+        <item name="cornerSizeTopLeft">16dp</item>
+        <item name="cornerSizeTopRight">16dp</item>
     </style>
 
     <!-- Bottom Navigation Theme -->

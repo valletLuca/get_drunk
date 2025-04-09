@@ -13,6 +13,7 @@
     <color name="accent_green">#00FF81</color>
     <color name="button_red">#B20C24</color>
     <color name="card_pink">#FFCECE</color>
+    <color name="pink_background">#FFD6D6</color>
     <color name="nav_bar_red">#B20C24</color>
     <color name="text_light">#FFFFFF</color>
     <color name="text_secondary">#CCCCCC</color>

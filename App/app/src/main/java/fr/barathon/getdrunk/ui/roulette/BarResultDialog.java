@@ -1,0 +1,140 @@
+package fr.barathon.getdrunk.ui.roulette;
+
+import android.app.Dialog;
+import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
+import android.net.Uri;
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.view.WindowManager;
+import android.view.animation.Animation;
+import android.view.animation.AnimationUtils;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.RatingBar;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.cardview.widget.CardView;
+import androidx.fragment.app.DialogFragment;
+
+import com.google.android.material.button.MaterialButton;
+
+import fr.barathon.getdrunk.R;
+
+/**
+ * Dialog qui affiche les détails d'un bar sélectionné après le tirage au sort
+ */
+public class BarResultDialog extends DialogFragment {
+
+    private static final String ARG_BAR_NAME = "bar_name";
+    private static final String ARG_BAR_DISTANCE = "bar_distance";
+    private static final String ARG_BAR_ADDRESS = "bar_address";
+    private static final String ARG_BAR_RATING = "bar_rating";
+
+    private String barName;
+    private String barDistance;
+    private String barAddress;
+    private float barRating;
+
+    public static BarResultDialog newInstance(String barName, String barDistance, String barAddress, float barRating) {
+        BarResultDialog dialog = new BarResultDialog();
+        Bundle args = new Bundle();
+        args.putString(ARG_BAR_NAME, barName);
+        args.putString(ARG_BAR_DISTANCE, barDistance);
+        args.putString(ARG_BAR_ADDRESS, barAddress);
+        args.putFloat(ARG_BAR_RATING, barRating);
+        dialog.setArguments(args);
+        return dialog;
+    }
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setStyle(DialogFragment.STYLE_NO_TITLE, R.style.DialogStyle);
+
+        if (getArguments() != null) {
+            barName = getArguments().getString(ARG_BAR_NAME, "");
+            barDistance = getArguments().getString(ARG_BAR_DISTANCE, "");
+            barAddress = getArguments().getString(ARG_BAR_ADDRESS, "");
+            barRating = getArguments().getFloat(ARG_BAR_RATING, 5.0f);
+        }
+    }
+
+    @NonNull
+    @Override
+    public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
+        Dialog dialog = super.onCreateDialog(savedInstanceState);
+        dialog.getWindow().requestFeature(Window.FEATURE_NO_TITLE);
+        dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        return dialog;
+    }
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+            @Nullable Bundle savedInstanceState) {
+        return inflater.inflate(R.layout.popup_bar_result, container, false);
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
+        // Récupérer les vues
+        TextView tvBarName = view.findViewById(R.id.tvBarName);
+        TextView tvDistance = view.findViewById(R.id.tvDistance);
+        TextView tvAddress = view.findViewById(R.id.tvAddress);
+        RatingBar ratingBar = view.findViewById(R.id.ratingBar);
+        ImageView ivBarImage = view.findViewById(R.id.ivBarImage);
+        MaterialButton btnViewMap = view.findViewById(R.id.btnViewMap);
+        MaterialButton btnClose = view.findViewById(R.id.btnClose);
+        CardView cardView = (CardView) view;
+
+        // Définir les données du bar
+        tvBarName.setText(barName);
+        tvDistance.setText(barDistance);
+        tvAddress.setText(barAddress);
+        ratingBar.setRating(barRating);
+
+        // Animer l'apparition du dialogue
+        Animation fadeIn = AnimationUtils.loadAnimation(getContext(), android.R.anim.fade_in);
+        fadeIn.setDuration(500);
+        cardView.startAnimation(fadeIn);
+
+        // Configurer les boutons
+        btnViewMap.setOnClickListener(v -> {
+            // Ouvrir Google Maps avec l'adresse
+            openGoogleMaps(barAddress);
+        });
+
+        btnClose.setOnClickListener(v -> {
+            dismiss();
+        });
+    }
+
+    /**
+     * Ouvre Google Maps avec l'adresse spécifiée
+     */
+    private void openGoogleMaps(String address) {
+        try {
+            Uri gmmIntentUri = Uri.parse("geo:0,0?q=" + Uri.encode(address));
+            Intent mapIntent = new Intent(Intent.ACTION_VIEW, gmmIntentUri);
+            mapIntent.setPackage("com.google.android.apps.maps");
+
+            if (mapIntent.resolveActivity(requireActivity().getPackageManager()) != null) {
+                startActivity(mapIntent);
+            }
+        } catch (Exception e) {
+            // Fallback en cas d'erreur
+            Uri uri = Uri.parse("https://maps.google.com/maps?q=" + Uri.encode(address));
+            Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+            startActivity(intent);
+        }
+    }
+}
