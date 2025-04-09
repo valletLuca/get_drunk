@@ -1,32 +1,25 @@
 # T4
 
-- Nom du groupe : 
-- Membres du groupe : 
+- Nom du groupe : barathoniens 
+- Membres du groupe : Fletschinger Valentin, Choukroun--Balzan Lilou, Bischung Lilian, Vallet Luca 
 - Liens vers les évaluations T4 :
-  - lien 1
-  - lien 2
-  - ...
-
-
-## Instructions de fork : 
-
-- forker ce dépôt
-- le nommer du code complet du groupe t4
-- ajouter le lien dans le doc des groupes
-- supprimer les instructions de fork du README.md
-
+  - [fichier d'évaluation](Evaluation-T4.md)
 
 ## Présentation du projet
 
-Présentation globale en une phrase.
+GetDrunk est une application mobile qui permet de rencenser les 13 bars les plus proches de votre localisation et permet d'en choisir un aléatoirement au sein de cette liste. 
 
 ### Captures d'écran
 
 ### Procédures d'installation et d'exécution
 
+- Autoriser les téléchargements externes; 
+- Télécharger le fichier apk; 
+- Lancer l'application mobile.
+
 ## Cahier des charges
 
-Pour un exemple de ce qui est attenu, voir https://gitlab.unistra.fr/T234/t4-exemple
+Cliquez sur le [cahier des charges](cahierDesCharges.md) pour obtenir toutes les informations sur notre application. 
 
 ### Objectifs pédagogiques
 
@@ -49,8 +42,12 @@ Les sous-sections suivantes sont données à titre indicatif et peuvent être ch
 #### Actions du joueur
 
 ### Scénarios
-
 Si pertinent, décrire les scénarios possibles. Possibilité de décrire pas à pas un scénario.
+
+lorsque l'appli est lancée pour la première fois les 13 bars les plus proches sont récupérés, puis l'utilisateur lance la roue ce qui choisit donc un bar. 
+Si l'utilisateur retourne la roue est que le bar séléctionné précédemment fait parti des 13 plus proches il ne paut pas être choisit
+Une partie historique nous permet de re
+
 
 ### Contraintes de développement
 
