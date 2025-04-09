@@ -32,6 +32,9 @@ import fr.barathon.getdrunk.OverpassService;
 import android.util.Log;
 import android.content.pm.PackageManager;
 
+import java.io.IOException;
+import java.util.Locale;
+
 import fr.barathon.getdrunk.R;
 import fr.barathon.getdrunk.databinding.FragmentRouletteBinding;
 
@@ -41,7 +44,6 @@ public class RouletteFragment extends Fragment {
     private double longitude;
 
     private static final String BASE_URL = "https://overpass-api.de/";
-    private static final String QUERY_TEMPLATE = "[out:json];(node[\"amenity\"=\"bar\"](around:1000,%f,%f););out body;";
     private static final int REQUEST_LOCATION_PERMISSION = 1;
 
     private FragmentRouletteBinding binding;
@@ -90,8 +92,7 @@ public class RouletteFragment extends Fragment {
         OverpassService service = retrofit.create(OverpassService.class);
 
         // Créer la requête pour récupérer les bars
-        String query = String.format(QUERY_TEMPLATE, latitude, longitude);
-
+        String query = String.format(Locale.US,"[out:json];node[amenity=bar](around:1000,%f,%f);out;", latitude, longitude);
         // Effectuer la requête
         service.getNearbyBars(query).enqueue(new Callback<OverpassResponse>() {
             @Override
@@ -100,9 +101,8 @@ public class RouletteFragment extends Fragment {
                     // Afficher la réponse dans le log
                     Log.d("Overpass", "Réponse réussie :");
                     for (OverpassResponse.Element element : response.body().elements) {
-                        if (element.amenity != null && element.amenity.equals("bar")) {
-                            // Affichage des informations sur les bars dans le Log
-                            Log.d("Overpass", "Bar trouvé : " + element.name + " à " +
+                        if (element.tags != null && "bar".equals(element.tags.amenity)) {
+                            Log.d("Overpass", "Bar trouvé : " + element.tags.name + " à " +
                                     "Lat: " + element.lat + ", Lon: " + element.lon);
                         }
                     }
