@@ -3,12 +3,12 @@
 
     <item
         android:id="@+id/navigation_roulette"
-        android:icon="@drawable/ic_home_black_24dp"
-        android:title="Roulette" />
+        android:icon="@drawable/ic_tirage_au_sort"
+        android:title="Tirage au sort" />
 
     <item
         android:id="@+id/navigation_historique"
-        android:icon="@drawable/ic_dashboard_black_24dp"
+        android:icon="@drawable/ic_historique"
         android:title="Historique" />
 
 </menu>
