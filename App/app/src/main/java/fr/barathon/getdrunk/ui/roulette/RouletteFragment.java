@@ -92,7 +92,7 @@ public class RouletteFragment extends Fragment {
         OverpassService service = retrofit.create(OverpassService.class);
 
         // Créer la requête pour récupérer les bars
-        String query = String.format(Locale.US,"[out:json];node[amenity=bar](around:1000,%f,%f);out;", latitude, longitude);
+        String query = String.format(Locale.US,"[out:json];node[amenity~\"bar|cafe|nightclub|biergarten\"](around:1000,%f,%f);out;", latitude, longitude);
         // Effectuer la requête
         service.getNearbyBars(query).enqueue(new Callback<OverpassResponse>() {
             @Override
@@ -101,9 +101,9 @@ public class RouletteFragment extends Fragment {
                     // Afficher la réponse dans le log
                     Log.d("Overpass", "Réponse réussie :");
                     for (OverpassResponse.Element element : response.body().elements) {
-                        if (element.tags != null && "bar".equals(element.tags.amenity)) {
-                            Log.d("Overpass", "Bar trouvé : " + element.tags.name + " à " +
-                                    "Lat: " + element.lat + ", Lon: " + element.lon);
+                        if (element.tags != null && element.tags.amenity != null) {
+                            Log.d("Overpass", element.tags.amenity.toUpperCase() + " trouvé : " +
+                                    element.tags.name + " à Lat: " + element.lat + ", Lon: " + element.lon);
                         }
                     }
                 } else {
