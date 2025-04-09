@@ -4,12 +4,12 @@ plugins {
 
 android {
     namespace = "fr.barathon.getdrunk"
-    compileSdk = 35
+    compileSdk = 34
 
     defaultConfig {
         applicationId = "fr.barathon.getdrunk"
         minSdk = 31
-        targetSdk = 35
+        targetSdk = 34
         versionCode = 1
         versionName = "1.0"
 

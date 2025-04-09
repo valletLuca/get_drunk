@@ -10,40 +10,46 @@
     app:circularflow_defaultRadius="@android:dimen/system_app_widget_background_radius"
     app:layout_constraintCircleRadius="@dimen/activity_horizontal_margin">
 
-    <TextView
-        android:id="@+id/text_avertissement_titre"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
-        android:text="Avertissement !"
-        android:textColor="#14532D"
-        android:textSize="34sp"
-        android:textStyle="bold"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
 
-    <TextView
-        android:id="@+id/text_avertissement_contenu"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
-        android:justificationMode="inter_word"
-        android:text="L’abus d’alcool est dangereux pour la santé, à consommer avec modération. Application réservée aux utilisateurs majeurs. Ne consommez pas d’alcool si vous devez conduire."
-        android:textColor="#14532D"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/text_avertissement_titre" />
+        <LinearLayout
+            android:layout_width="387dp"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:textAlignment="center">
 
-    <Button
-        android:id="@+id/button_accept"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
-        android:background="@color/primary"
-        android:backgroundTint="@color/primary"
-        android:text="J'accepte"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/text_avertissement_contenu" />
+            <TextView
+                android:id="@+id/text_avertissement_titre"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="Avertissement !"
+                android:textAlignment="center"
+                android:textColor="#14532D"
+                android:textSize="34sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/text_avertissement_contenu"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:justificationMode="inter_word"
+                android:text="L’abus d’alcool est dangereux pour la santé, à consommer avec modération. Application réservée aux utilisateurs majeurs. Ne consommez pas d’alcool si vous devez conduire."
+                android:textColor="#14532D" />
+
+            <Button
+                android:id="@+id/button_accept"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:background="@color/primary"
+                android:backgroundTint="@color/primary"
+                android:text="J'accepte" />
+        </LinearLayout>
+
+    </FrameLayout>
+
 </androidx.constraintlayout.widget.ConstraintLayout>
