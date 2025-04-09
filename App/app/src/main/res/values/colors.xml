@@ -8,4 +8,6 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="primary">#14532D</color>
+    <color name="nav_bar_green">#1B5E31</color>
+    <color name="nav_bar_icon_blue">#4F5BD5</color>
 </resources>
