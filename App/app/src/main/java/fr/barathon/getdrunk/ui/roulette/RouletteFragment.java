@@ -63,7 +63,7 @@ public class RouletteFragment extends Fragment {
     private FragmentRouletteBinding binding;
     private LinearLayout barsContainer;
     private HorizontalScrollView horizontalScrollView;
-    private List<BarData> barDataList;
+    private List<BarData> barDataList = new ArrayList<>();
     private List<View> barViews = new ArrayList<>();
     private Random random = new Random();
     private int selectedBarIndex = -1;
@@ -95,8 +95,11 @@ public class RouletteFragment extends Fragment {
         barsContainer = view.findViewById(R.id.barsContainer);
         horizontalScrollView = view.findViewById(R.id.horizontalScrollView);
 
+        // Initialize with demo data first to ensure we have something to display
+        initializeDemoData();
+
         // Add placeholder bar cards
-        populateBarList();
+        updateBarCardsUI();
 
         // Set up draw button click listener
         view.findViewById(R.id.btnDraw).setOnClickListener(v -> {
@@ -124,45 +127,8 @@ public class RouletteFragment extends Fragment {
             ActivityCompat.requestPermissions(this.getActivity(),
                     new String[] { Manifest.permission.ACCESS_FINE_LOCATION }, REQUEST_LOCATION_PERMISSION);
         }
-
-        //API
-
-        // Créer l'instance Retrofit
-        Retrofit retrofit = new Retrofit.Builder()
-                .baseUrl(BASE_URL)
-                .addConverterFactory(GsonConverterFactory.create())
-                .build();
-
-        // Créer le service API
-        OverpassService service = retrofit.create(OverpassService.class);
-
-        // Créer la requête pour récupérer les bars
-        String query = String.format(Locale.US,"[out:json];node[amenity~\"bar|cafe|nightclub|biergarten\"](around:5000,%f,%f);out;", latitude, longitude);
-        // Effectuer la requête
-        service.getNearbyBars(query).enqueue(new Callback<OverpassResponse>() {
-            @Override
-            public void onResponse(Call<OverpassResponse> call, Response<OverpassResponse> response) {
-                if (response.isSuccessful() && response.body() != null) {
-                    // Afficher la réponse dans le log
-                    Log.d("Overpass", "Réponse réussie :");
-                    for (OverpassResponse.Element element : response.body().elements) {
-                        if (element.tags != null && element.tags.amenity != null) {
-                            Log.d("Overpass", element.tags.amenity.toUpperCase() + " trouvé : " +
-                                    element.tags.name + " à Lat: " + element.lat + ", Lon: " + element.lon);
-                        }
-                    }
-                } else {
-                    Log.e("Overpass", "Erreur dans la réponse");
-                    Log.e("Overpass", "Code d'erreur : " + response.code());
-                }
-            }
-
-            @Override
-            public void onFailure(Call<OverpassResponse> call, Throwable t) {
-                Log.e("Overpass", "Erreur réseau : " + t.getMessage());
-            }
-        });
     }
+
     /**
      * Calcule la distance approximative en mètres entre deux points géographiques
      */
@@ -192,62 +158,59 @@ public class RouletteFragment extends Fragment {
     }
 
     /**
-     * Initialise la liste de bars pour l'animation
+     * Initialize demo data as fallback
      */
-    private void populateBarList() {
-        // Clear any existing views
-        if (barsContainer != null) {
-            barsContainer.removeAllViews();
-            barViews.clear();
+    private void initializeDemoData() {
+        barDataList.clear();
+        barDataList.add(new BarData("Demo Bar 1", "150 m"));
+        barDataList.add(new BarData("Demo Bar 2", "250 m"));
+        barDataList.add(new BarData("Demo Bar 3", "350 m"));
+        barDataList.add(new BarData("Demo Bar 4", "450 m"));
+        barDataList.add(new BarData("Demo Bar 5", "550 m"));
+    }
 
-            // Si la liste n'est pas encore initialisée, créer des données de démonstration
-            if (barDataList == null || barDataList.isEmpty()) {
-                barDataList = new ArrayList<>();
-                barDataList.add(new BarData("Le Chariot", "~350m", "18 Rue de l'Abreuvoir, 67000\nStrasbourg"));
-                barDataList.add(new BarData("Corner Pub", "~450m", "25 Rue des Tonneliers, 67000\nStrasbourg"));
-                barDataList.add(new BarData("Irish Bar", "~520m", "13 Place Kléber, 67000\nStrasbourg"));
-                barDataList.add(new BarData("Café des Arts", "~290m", "5 Rue des Bouchers, 67000\nStrasbourg"));
-                barDataList.add(new BarData("Bar à Vin", "~380m", "8 Rue du Miroir, 67000\nStrasbourg"));
-                barDataList.add(new BarData("Chez Dupont", "~420m", "22 Quai des Bateliers, 67000\nStrasbourg"));
-                barDataList
-                        .add(new BarData("Le Troquet", "~500m", "32 Rue du Vieux Marché aux Vins, 67000\nStrasbourg"));
-                barDataList.add(new BarData("Pub O'Malley", "~330m", "4 Rue des Francs Bourgeois, 67000\nStrasbourg"));
-                barDataList.add(new BarData("La Guinguette", "~410m", "12 Rue des Dentelles, 67000\nStrasbourg"));
-                barDataList.add(new BarData("Brasserie du Port", "~280m", "5 Place Gutenberg, 67000\nStrasbourg"));
-            }
+    /**
+     * Updates the UI with bar cards based on barDataList
+     */
+    private void updateBarCardsUI() {
+        if (barsContainer == null)
+            return;
 
-            // Créer une copie pour l'animation (répéter plusieurs fois pour effet infini)
-            List<BarData> animationList = new ArrayList<>();
+        // Clear any existing views first
+        barsContainer.removeAllViews();
+        barViews.clear();
 
-            // Répéter les mêmes bars plusieurs fois pour créer l'illusion d'un défilement
-            // infini
-            for (int i = 0; i < 10; i++) {
-                animationList.addAll(barDataList);
-            }
+        // Create a copy for the animation (repeat several times for infinite scrolling
+        // effect)
+        List<BarData> animationList = new ArrayList<>();
 
-            // Ajouter les cartes de bar au conteneur
-            LayoutInflater inflater = LayoutInflater.from(getContext());
-            for (BarData barData : animationList) {
-                View barView = inflater.inflate(R.layout.bar_roulette_card, barsContainer, false);
-
-                // Définir les données du bar dans les vues
-                TextView nameTextView = barView.findViewById(R.id.tvBarName);
-                TextView distanceTextView = barView.findViewById(R.id.tvBarDistance);
-                ImageView barImageView = barView.findViewById(R.id.ivBarImage);
-
-                nameTextView.setText(barData.getName());
-                distanceTextView.setText(barData.getDistance());
-
-                // Stocker la vue pour référence ultérieure
-                barViews.add(barView);
-
-                // Ajouter la vue du bar au conteneur
-                barsContainer.addView(barView);
-            }
-
-            // S'assurer que le défilement horizontal est à la position 0
-            horizontalScrollView.scrollTo(0, 0);
+        // Repeat the same bars multiple times to create illusion of infinite scrolling
+        for (int i = 0; i < 10; i++) {
+            animationList.addAll(barDataList);
         }
+
+        // Add bar cards to the container
+        LayoutInflater inflater = LayoutInflater.from(getContext());
+        for (BarData barData : animationList) {
+            View barView = inflater.inflate(R.layout.bar_roulette_card, barsContainer, false);
+
+            // Set bar data in views
+            TextView nameTextView = barView.findViewById(R.id.tvBarName);
+            TextView distanceTextView = barView.findViewById(R.id.tvBarDistance);
+            ImageView barImageView = barView.findViewById(R.id.ivBarImage);
+
+            nameTextView.setText(barData.getName());
+            distanceTextView.setText(barData.getDistance());
+
+            // Store the view for later reference
+            barViews.add(barView);
+
+            // Add the bar view to the container
+            barsContainer.addView(barView);
+        }
+
+        // Make sure horizontal scrolling is at position 0
+        horizontalScrollView.scrollTo(0, 0);
     }
 
     /**
@@ -487,10 +450,100 @@ public class RouletteFragment extends Fragment {
                             latitude = location.getLatitude();
                             longitude = location.getLongitude();
                             Log.d("Location", "Latitude: " + latitude + ", Longitude: " + longitude);
+
+                            // Now that we have location, fetch the list of bars
+                            populateBarList();
                         } else {
                             Log.e("Location", "La localisation est introuvable.");
+                            // Use a default location if real location is not available
+                            latitude = 48.8566; // Paris latitude
+                            longitude = 2.3522; // Paris longitude
+                            populateBarList();
                         }
                     }
                 });
+    }
+
+    /**
+     * Initialise la liste de bars pour l'animation
+     */
+    private void populateBarList() {
+        // Create the Retrofit instance
+        Retrofit retrofit = new Retrofit.Builder()
+                .baseUrl(BASE_URL)
+                .addConverterFactory(GsonConverterFactory.create())
+                .build();
+
+        // Create the API service
+        OverpassService service = retrofit.create(OverpassService.class);
+
+        // Create the query to get nearby bars
+        String query = String.format(Locale.US,
+                "[out:json];node[amenity~\"bar|cafe|nightclub|biergarten\"](around:5000,%f,%f);out;", latitude,
+                longitude);
+
+        // Make the request
+        service.getNearbyBars(query).enqueue(new Callback<OverpassResponse>() {
+            @Override
+            public void onResponse(Call<OverpassResponse> call, Response<OverpassResponse> response) {
+                if (response.isSuccessful() && response.body() != null && response.body().elements != null) {
+                    // Clear previous data
+                    barDataList.clear();
+
+                    // Log the response
+                    Log.d("Overpass", "Réponse réussie :");
+                    for (OverpassResponse.Element element : response.body().elements) {
+                        if (element.tags != null && element.tags.amenity != null && element.tags.name != null) {
+                            Log.d("Overpass", element.tags.amenity.toUpperCase() + " trouvé : " +
+                                    element.tags.name + " à Lat: " + element.lat + ", Lon: " + element.lon);
+                            // Calculate distance between user's position and the bar
+                            double distance = calculateDistance(latitude, longitude, element.lat, element.lon);
+                            // Convert distance to meters
+                            String distanceString = String.format(Locale.US, "%.0f m", distance);
+                            // Create a new BarData instance with the distance
+                            BarData barData = new BarData(element.tags.name, distanceString);
+                            // Add the bar to the list
+                            barDataList.add(barData);
+                        }
+                    }
+
+                    // If we got no results, add some demo data
+                    if (barDataList.isEmpty()) {
+                        initializeDemoData();
+                    }
+
+                    // Now update the UI on the main thread
+                    if (isAdded() && getActivity() != null) {
+                        getActivity().runOnUiThread(() -> {
+                            updateBarCardsUI();
+                        });
+                    }
+                } else {
+                    Log.e("Overpass", "Erreur dans la réponse");
+                    if (response.code() > 0) {
+                        Log.e("Overpass", "Code d'erreur : " + response.code());
+                    }
+                    // Load demo data if API fails
+                    if (isAdded() && getActivity() != null) {
+                        getActivity().runOnUiThread(() -> {
+                            initializeDemoData();
+                            updateBarCardsUI();
+                        });
+                    }
+                }
+            }
+
+            @Override
+            public void onFailure(Call<OverpassResponse> call, Throwable t) {
+                Log.e("Overpass", "Erreur réseau : " + t.getMessage());
+                // Load demo data if API fails
+                if (isAdded() && getActivity() != null) {
+                    getActivity().runOnUiThread(() -> {
+                        initializeDemoData();
+                        updateBarCardsUI();
+                    });
+                }
+            }
+        });
     }
 }
