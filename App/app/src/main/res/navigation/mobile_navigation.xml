@@ -3,23 +3,18 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/mobile_navigation"
-    app:startDestination="@+id/navigation_home">
+    app:startDestination="@+id/navigation_roulette">
 
     <fragment
-        android:id="@+id/navigation_home"
-        android:name="fr.barathon.getdrunk.ui.home.HomeFragment"
-        android:label="@string/title_home"
-        tools:layout="@layout/fragment_home" />
+        android:id="@+id/navigation_roulette"
+        android:name="fr.barathon.getdrunk.ui.roulette.RouletteFragment"
+        android:label="Roulette"
+        tools:layout="@layout/fragment_roulette" />
 
     <fragment
-        android:id="@+id/navigation_dashboard"
-        android:name="fr.barathon.getdrunk.ui.dashboard.DashboardFragment"
-        android:label="@string/title_dashboard"
-        tools:layout="@layout/fragment_dashboard" />
+        android:id="@+id/navigation_historique"
+        android:name="fr.barathon.getdrunk.ui.historique.HistoriqueFragment"
+        android:label="Historique"
+        tools:layout="@layout/fragment_historique" />
 
-    <fragment
-        android:id="@+id/navigation_notifications"
-        android:name="fr.barathon.getdrunk.ui.notifications.NotificationsFragment"
-        android:label="@string/title_notifications"
-        tools:layout="@layout/fragment_notifications" />
 </navigation>
