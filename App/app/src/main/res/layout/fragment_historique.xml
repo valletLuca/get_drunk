@@ -13,8 +13,9 @@
 
     <TextView
         android:id="@+id/tvAppTitle"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_width="238dp"
+        android:layout_height="47dp"
+        android:layout_marginStart="10dp"
         android:layout_marginTop="24dp"
         android:shadowColor="#E0D1D1"
         android:shadowRadius="3.0"
@@ -23,7 +24,7 @@
         android:textColor="#103B2D"
         android:textSize="32sp"
         android:textStyle="bold|italic"
-        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintEnd_toStartOf="@+id/fab_parametre"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
@@ -31,11 +32,12 @@
         android:id="@+id/fab_parametre"
         android:layout_width="67dp"
         android:layout_height="66dp"
-        android:layout_marginEnd="20dp"
+        android:layout_marginEnd="10dp"
         android:src="@drawable/ic_params"
         app:backgroundTint="@color/background_dark"
         app:layout_constraintBottom_toBottomOf="@+id/tvAppTitle"
         app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/tvAppTitle"
         app:layout_constraintTop_toTopOf="@+id/tvAppTitle"
         app:maxImageSize="50dp"
         app:strokeColor="@color/white"

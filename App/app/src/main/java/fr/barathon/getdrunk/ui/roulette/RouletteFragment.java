@@ -37,12 +37,15 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.NavController;
+import androidx.navigation.Navigation;
 import androidx.room.Room;
 
 // Google Play Services
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.tasks.OnSuccessListener;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.slider.RangeSlider;
 
 // Application modules
@@ -158,6 +161,12 @@ public class RouletteFragment extends Fragment implements RouletteAnimationHelpe
 
         // Initialiser la géolocalisation
         initLocationClient();
+
+        FloatingActionButton fab = binding.fabParametre;
+        fab.setOnClickListener(v -> {
+            NavController navController = Navigation.findNavController(requireView());
+            navController.navigate(R.id.action_navigation_roulette_to_parametres);
+        });
     }
 
     /**
