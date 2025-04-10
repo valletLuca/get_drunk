@@ -9,23 +9,32 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.provider.Settings;
+import android.view.View;
+import android.widget.Button;
+import android.widget.Toast;
 
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.snackbar.Snackbar;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationManagerCompat;
+import androidx.core.content.ContextCompat;
 import androidx.navigation.NavController;
 import androidx.navigation.Navigation;
 import androidx.navigation.ui.AppBarConfiguration;
 import androidx.navigation.ui.NavigationUI;
-
+import android.Manifest;
 import fr.barathon.getdrunk.databinding.ActivityMainBinding;
 import fr.barathon.getdrunk.notifications.NotificationReceiver;
 
@@ -33,14 +42,19 @@ public class MainActivity extends AppCompatActivity {
 
     private ActivityMainBinding binding;
     private final String CHANNEL_ID = "my_channel_id";
+    private static final int NOTIFICATION_PERMISSION_REQUEST_CODE = 1001;
+    private static final String PREFS_NAME = "app_prefs";
+    private static final String KEY_ALREADY_ASKED_NOTIFICATION = "already_asked_notification";
+    private static final String PREF_NOTIFICATION_SCHEDULED = "notification_scheduled";
+    private boolean firstLaunch = true;
+
+    private boolean alreadyAsked;
+    private Handler notificationHandler = new Handler();
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
-        createNotificationChannel();
-        checkNotificationPermissionAndSchedule();
-
 
         getSharedPreferences("app_preferences", MODE_PRIVATE)
                 .edit()
@@ -49,6 +63,8 @@ public class MainActivity extends AppCompatActivity {
 
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+
+        createNotificationChannel();
 
         // No need to hide the ActionBar since we're using NoActionBar theme
         // If we still have an ActionBar for some reason, hide it
@@ -61,6 +77,54 @@ public class MainActivity extends AppCompatActivity {
         NavigationUI.setupWithNavController(binding.navView, navController);
     }
 
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        checkAndRequestNotificationPermission();
+        checkNotificationEnabled();
+        NotificationSchedule();
+        startPeriodicNotifications();
+    }
+
+
+    private void checkAndRequestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+            alreadyAsked = prefs.getBoolean(KEY_ALREADY_ASKED_NOTIFICATION, false);
+            boolean permissionGranted = ContextCompat.checkSelfPermission(
+                    this,
+                    Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED;
+            if (!permissionGranted && !alreadyAsked) {
+                ActivityCompat.requestPermissions(
+                        this,
+                        new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                        NOTIFICATION_PERMISSION_REQUEST_CODE
+                );
+                prefs.edit().putBoolean(KEY_ALREADY_ASKED_NOTIFICATION, true).apply();
+            }
+        }
+    }
+
+
+    @Override
+    public void onRequestPermissionsResult(
+            int requestCode,
+            @NonNull String[] permissions,
+            @NonNull int[] grantResults
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+
+        if (requestCode == NOTIFICATION_PERMISSION_REQUEST_CODE) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                Toast.makeText(this, "Notifications activées ✅", Toast.LENGTH_SHORT).show();
+            } else {
+                Toast.makeText(this, "Notifications désactivées ❌", Toast.LENGTH_SHORT).show();
+            }
+        }
+    }
+
     private void createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel channel = new NotificationChannel(
@@ -69,37 +133,78 @@ public class MainActivity extends AppCompatActivity {
                     NotificationManager.IMPORTANCE_HIGH
             );
             channel.setDescription("Notifications après 30 minutes");
-
             NotificationManager manager = getSystemService(NotificationManager.class);
             manager.createNotificationChannel(channel);
         }
     }
 
-    private void checkNotificationPermissionAndSchedule() {
-        if (!NotificationManagerCompat.from(this).areNotificationsEnabled()) {
-            Snackbar.make(findViewById(android.R.id.content),
-                            "Les notifications sont désactivées.",
-                            Snackbar.LENGTH_INDEFINITE)
-                    .setAction("Activer", v -> {
-                        Intent intent = new Intent();
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                            intent.setAction(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
-                            intent.putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
-                        } else {
-                            intent.setAction(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
-                            intent.setData(Uri.parse("package:" + getPackageName()));
-                        }
-                        startActivity(intent);
-                    })
-                    .show();
-            return;
-        }
+    private void NotificationSchedule() {
+        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        boolean alreadyScheduled = prefs.getBoolean(PREF_NOTIFICATION_SCHEDULED, false);
 
-        new Handler().postDelayed(() -> {
-            Intent intent = new Intent(this, NotificationReceiver.class);
+        if (!alreadyScheduled) {
+            new Handler().postDelayed(() -> {
+                Intent intent = new Intent(this, NotificationReceiver.class);
+                intent.setAction("com.example.timerapp.NOTIFY");
+                sendBroadcast(intent);
+
+                // (Re)set flag after scheduling
+                prefs.edit().putBoolean(PREF_NOTIFICATION_SCHEDULED, true).apply();
+
+            }, 10 * 1000);
+        }
+    }
+
+
+
+    private void checkNotificationEnabled() {
+        if (!NotificationManagerCompat.from(this).areNotificationsEnabled()) {
+            View bottomSheetView = getLayoutInflater().inflate(R.layout.enable_notifications, null);
+            BottomSheetDialog bottomSheetDialog = new BottomSheetDialog(this);
+            bottomSheetDialog.setContentView(bottomSheetView);
+
+            // Configurer le bouton dans votre layout
+            Button activerButton = bottomSheetView.findViewById(R.id.btnAcceptWarning);
+            activerButton.setOnClickListener(view -> {
+                Intent intent = new Intent();
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    intent.setAction(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+                    intent.putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+                } else {
+                    intent.setAction(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                    intent.setData(Uri.parse("package:" + getPackageName()));
+                }
+                startActivity(intent);
+                bottomSheetDialog.dismiss();
+            });
+
+            bottomSheetDialog.show();
+        }
+    }
+
+    private Runnable notificationRunnable = new Runnable() {
+        @Override
+        public void run() {
+            Intent intent = new Intent(MainActivity.this, NotificationReceiver.class);
             intent.setAction("com.example.timerapp.NOTIFY");
             sendBroadcast(intent);
-        }, 30 * 60 * 1000);
+            notificationHandler.postDelayed(this, 10 * 1000);
+        }
+    };
+
+    private void startPeriodicNotifications() {
+        notificationHandler.post(notificationRunnable);
     }
+
+    private void stopPeriodicNotifications() {
+        notificationHandler.removeCallbacks(notificationRunnable);
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        stopPeriodicNotifications();
+    }
+
 
 }
