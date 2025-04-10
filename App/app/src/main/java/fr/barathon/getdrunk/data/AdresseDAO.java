@@ -26,6 +26,9 @@ public interface AdresseDAO {
     @Query("SELECT * FROM Adresse WHERE id = :id")
     Adresse getAdresseById(int id);
 
+    @Query("SELECT * FROM Adresse WHERE ville = :ville AND rue = :rue AND numero = :numero AND codePostal = :codePostal AND pays = :pays LIMIT 1")
+    Adresse findByAttributes(String ville, String rue, int numero, int codePostal, String pays);
+
     @Query("DELETE FROM Adresse")
     void deleteAllAdresses();
 }

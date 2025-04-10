@@ -791,22 +791,47 @@ public class RouletteFragment extends Fragment {
 
     private void saveDatabase(){
         //Add bars to Database
+        Log.d("DATABASE_DEBUG", "Début saveDatabase()");
+
         AppDatabase appDatabase = Room.databaseBuilder(
                         requireContext(),
                         AppDatabase.class,
                         "barathon_database"
                 ).allowMainThreadQueries()
                 .build();
-        for (BarData barData: barDataList) {
-            Adresse adresse = new Adresse();
-            adresse.ville = barData.city;
-            adresse.codePostal = Integer.parseInt(barData.postcode);
-            adresse.rue = barData.street;
-            adresse.numero = Integer.parseInt(barData.houseNumber);
-            adresse.pays = barData.country;
-            // Insérer l'adresse et récupérer son ID
-            long adresseId = appDatabase.adresseDao().insert(adresse);
+        // Vérifier si la BDD est accessible
+        int barCount = appDatabase.barDao().getAllBars().size();
+        Log.d("DATABASE_DEBUG", "Bars existants: " + barCount);
 
+
+        for (BarData barData: barDataList) {
+            // Vérifier si l'adresse existe déjà
+            Adresse existingAdresse = appDatabase.adresseDao().findByAttributes(
+                    barData.city, barData.street, Integer.parseInt(barData.houseNumber), Integer.parseInt(barData.postcode), barData.country);
+            long adresseId;
+            if (existingAdresse != null) {
+                adresseId = existingAdresse.id;
+                Log.d("DATABASE_DEBUG", "Adresse existante trouvée: " + existingAdresse.id);
+            }
+            else {
+                Adresse adresse = new Adresse();
+                adresse.ville = barData.city;
+                adresse.codePostal = Integer.parseInt(barData.postcode);
+                adresse.rue = barData.street;
+                adresse.numero = Integer.parseInt(barData.houseNumber);
+                adresse.pays = barData.country;
+                // Insérer l'adresse et récupérer son ID
+                adresseId = appDatabase.adresseDao().insert(adresse);
+                Log.d("DATABASE_DEBUG", "Nouvelle adresse insérée: " + adresseId);
+            }
+
+            // Vérifier si le bar existe déjà
+            Bar existingBar = appDatabase.barDao().findByNameAndAddress(barData.name, (int) adresseId);
+
+            if (existingBar != null) {
+                Log.d("DATABASE_DEBUG", "Bar existant trouvé: " + existingBar.nom);
+                continue; // Passer à la prochaine itération si le bar existe déjà
+            }
             Bar bar = new Bar();
             bar.nom = barData.name;
             bar.adresseID = (int)adresseId;
@@ -837,5 +862,35 @@ public class RouletteFragment extends Fragment {
             Log.e("Geocoder", "Erreur lors de la récupération de l'adresse : " + e.getMessage());
         }
         return "Adresse inconnue";
+    }
+
+    private void resetDatabase() {
+        Log.d("DATABASE_DEBUG", "Début de la réinitialisation de la base de données");
+
+        try {
+            AppDatabase appDatabase = Room.databaseBuilder(
+                    requireContext(),
+                    AppDatabase.class,
+                    "barathon_database"
+            ).allowMainThreadQueries().build();
+
+            // Ordre important : d'abord les tables qui ont des clés étrangères
+            Log.d("DATABASE_DEBUG", "Suppression des bars...");
+            appDatabase.barDao().deleteAllBars();
+
+            Log.d("DATABASE_DEBUG", "Suppression des adresses...");
+            appDatabase.adresseDao().deleteAllAdresses();
+
+            Log.d("DATABASE_DEBUG", "Suppression de l'historique...");
+            appDatabase.historiqueDao().deleteAllHistoriques();
+
+            // Vérifier que la base est vide
+            int barCount = appDatabase.barDao().getAllBars().size();
+            int adresseCount = appDatabase.adresseDao().getAllAdresses().size();
+
+            Log.d("DATABASE_DEBUG", "Réinitialisation terminée. Bars: " + barCount + ", Adresses: " + adresseCount);
+        } catch (Exception e) {
+            Log.e("DATABASE_DEBUG", "Erreur lors de la réinitialisation: " + e.getMessage(), e);
+        }
     }
 }
