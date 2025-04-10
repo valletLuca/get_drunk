@@ -20,12 +20,15 @@ import java.util.Map;
 import java.util.Random;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import fr.barathon.getdrunk.R;
 import okhttp3.Call;
 import okhttp3.Callback;
+import okhttp3.ConnectionPool;
+import okhttp3.Dispatcher;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
@@ -42,11 +45,41 @@ public class GoogleMapsScraper {
     private static final String TAG = "GoogleMapsScraper";
     private static final String MAPS_SEARCH_URL_FORMAT = "https://www.google.com/maps/search/%s";
     private static final String MAPS_SEARCH_URL_FORMAT_PLACE = "https://www.google.com/maps/place/%s";
-    private static final String USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36";
+    private static final String USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.0.0 Safari/537.36";
+
+    // Optimisé pour les téléchargements parallèles
+    private static final int MAX_PARALLEL_REQUESTS = 12;
+    private static final int CONNECTION_TIMEOUT = 10;
+    private static final int READ_TIMEOUT = 15;
+    private static final int WRITE_TIMEOUT = 15;
+    private static final int MAX_IDLE_CONNECTIONS = 24;
+    private static final int KEEP_ALIVE_DURATION = 5; // minutes
 
     private static final Map<String, Bitmap> imageCache = new HashMap<>();
-    private static final ExecutorService executor = Executors.newFixedThreadPool(3);
-    private static final OkHttpClient client = new OkHttpClient();
+    // Thread pool avec plus de threads pour le téléchargement parallèle
+    private static final ExecutorService executor = Executors.newFixedThreadPool(MAX_PARALLEL_REQUESTS);
+
+    // Optimisation d'OkHttpClient pour les requêtes parallèles
+    private static final OkHttpClient client;
+    static {
+        Dispatcher dispatcher = new Dispatcher();
+        dispatcher.setMaxRequests(MAX_PARALLEL_REQUESTS);
+        dispatcher.setMaxRequestsPerHost(MAX_PARALLEL_REQUESTS);
+
+        ConnectionPool connectionPool = new ConnectionPool(
+                MAX_IDLE_CONNECTIONS,
+                KEEP_ALIVE_DURATION,
+                TimeUnit.MINUTES);
+
+        client = new OkHttpClient.Builder()
+                .dispatcher(dispatcher)
+                .connectionPool(connectionPool)
+                .connectTimeout(CONNECTION_TIMEOUT, TimeUnit.SECONDS)
+                .readTimeout(READ_TIMEOUT, TimeUnit.SECONDS)
+                .writeTimeout(WRITE_TIMEOUT, TimeUnit.SECONDS)
+                .build();
+    }
+
     private static final Random random = new Random();
 
     // List of available local asset images as absolute last resort
@@ -512,5 +545,53 @@ public class GoogleMapsScraper {
      */
     public static void shutdown() {
         executor.shutdown();
+    }
+
+    /**
+     * Précharge les images pour une liste de bars en parallèle
+     * Cette méthode lance toutes les requêtes d'images simultanément
+     * 
+     * @param barNames  Liste des noms de bars à précharger
+     * @param latitude  Latitude actuelle
+     * @param longitude Longitude actuelle
+     */
+    public static void preloadBarImages(List<String> barNames, double latitude, double longitude) {
+        if (barNames == null || barNames.isEmpty()) {
+            return;
+        }
+
+        Log.d(TAG, "Préchargement de " + barNames.size() + " images de bars en parallèle");
+
+        // Lancer toutes les requêtes d'images en parallèle
+        for (String barName : barNames) {
+            // Ignorer les bars dont l'image est déjà en cache
+            if (imageCache.containsKey(barName)) {
+                continue;
+            }
+
+            // Lancer la recherche d'image sans associer d'ImageView
+            executor.execute(() -> {
+                try {
+                    Bitmap bitmap = tryAllSearchMethods(barName, latitude, longitude);
+                    if (bitmap != null) {
+                        // Mettre en cache l'image
+                        imageCache.put(barName, bitmap);
+                        Log.d(TAG, "Image préchargée avec succès pour " + barName);
+                    }
+                } catch (Exception e) {
+                    Log.e(TAG, "Erreur lors du préchargement de l'image pour " + barName + ": " + e.getMessage());
+                }
+            });
+        }
+    }
+
+    /**
+     * Récupère une image depuis le cache (après préchargement)
+     * 
+     * @param barName Nom du bar
+     * @return Bitmap de l'image si elle est en cache, null sinon
+     */
+    public static Bitmap getCachedImage(String barName) {
+        return imageCache.getOrDefault(barName, null);
     }
 }

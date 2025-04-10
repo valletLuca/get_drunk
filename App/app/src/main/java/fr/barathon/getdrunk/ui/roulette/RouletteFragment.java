@@ -532,6 +532,10 @@ public class RouletteFragment extends Fragment {
 
                     // Log the response
                     Log.d("Overpass", "Réponse réussie :");
+
+                    // Liste pour collecter tous les noms de bars
+                    List<String> barNames = new ArrayList<>();
+
                     for (OverpassResponse.Element element : response.body().elements) {
                         if (element.tags != null && element.tags.amenity != null && element.tags.name != null) {
                             Log.d("Overpass", element.tags.amenity.toUpperCase() + " trouvé : " +
@@ -544,13 +548,26 @@ public class RouletteFragment extends Fragment {
                             BarData barData = new BarData(element.tags.name, distanceString);
                             // Add the bar to the list
                             barDataList.add(barData);
+
+                            // Collecter le nom du bar pour le préchargement des images
+                            barNames.add(element.tags.name);
                         }
                     }
 
                     // If we got no results, add some demo data
                     if (barDataList.isEmpty()) {
                         initializeDemoData();
+
+                        // Collecter les noms des bars de démonstration
+                        barNames.clear();
+                        for (BarData barData : barDataList) {
+                            barNames.add(barData.getName());
+                        }
                     }
+
+                    // Lancer le préchargement de toutes les images en parallèle
+                    GoogleMapsScraper.preloadBarImages(barNames, latitude, longitude);
+                    Log.d("ImageLoading", "Préchargement de " + barNames.size() + " images démarré");
 
                     // Now update the UI on the main thread
                     if (isAdded() && getActivity() != null) {
@@ -567,6 +584,14 @@ public class RouletteFragment extends Fragment {
                     if (isAdded() && getActivity() != null) {
                         getActivity().runOnUiThread(() -> {
                             initializeDemoData();
+
+                            // Précharger les images des bars de démonstration
+                            List<String> demoBarNames = new ArrayList<>();
+                            for (BarData barData : barDataList) {
+                                demoBarNames.add(barData.getName());
+                            }
+                            GoogleMapsScraper.preloadBarImages(demoBarNames, latitude, longitude);
+
                             updateBarCardsUI();
                         });
                     }
@@ -580,6 +605,14 @@ public class RouletteFragment extends Fragment {
                 if (isAdded() && getActivity() != null) {
                     getActivity().runOnUiThread(() -> {
                         initializeDemoData();
+
+                        // Précharger les images des bars de démonstration
+                        List<String> demoBarNames = new ArrayList<>();
+                        for (BarData barData : barDataList) {
+                            demoBarNames.add(barData.getName());
+                        }
+                        GoogleMapsScraper.preloadBarImages(demoBarNames, latitude, longitude);
+
                         updateBarCardsUI();
                     });
                 }
@@ -592,11 +625,24 @@ public class RouletteFragment extends Fragment {
      */
     private void updateBarCardWithImage(ImageView imageView, BarData barData) {
         if (barData.getImage() != null) {
+            // Image déjà chargée, l'utiliser directement
             imageView.setImageBitmap(barData.getImage());
             return;
         }
 
-        // Create a custom callback to save the image in the BarData object
+        // Vérifier si l'image est déjà dans le cache
+        Bitmap cachedImage = GoogleMapsScraper.getCachedImage(barData.getName());
+        if (cachedImage != null) {
+            // Image trouvée dans le cache du préchargement
+            barData.setImage(cachedImage);
+            imageView.setImageBitmap(cachedImage);
+            return;
+        }
+
+        // Placer une image placeholder en attendant
+        imageView.setImageResource(R.drawable.ic_bar_placeholder);
+
+        // Créer un callback pour sauvegarder l'image quand elle sera chargée
         GoogleMapsScraper.ImageCallback imageCallback = bitmap -> {
             // Store the image in the BarData object
             if (bitmap != null) {
@@ -604,7 +650,7 @@ public class RouletteFragment extends Fragment {
             }
         };
 
-        // Use our GoogleMapsScraper to load the image
+        // Charge l'image si elle n'a pas été préchargée
         GoogleMapsScraper.loadBarImage(barData.getName(), latitude, longitude, imageView, imageCallback);
     }
 
@@ -613,4 +659,4 @@ public class RouletteFragment extends Fragment {
         super.onDestroy();
         GoogleMapsScraper.shutdown();
     }
-}
+} 
