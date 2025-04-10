@@ -21,6 +21,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.ImageView;
 import android.widget.HorizontalScrollView;
+import android.widget.ProgressBar;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -86,6 +87,7 @@ public class RouletteFragment extends Fragment {
     private int cardWidth = 120; // Width of each bar card in dp
     private boolean isAnimating = false;
     private Handler handler = new Handler(Looper.getMainLooper());
+    private ProgressBar loadingSpinner;
 
     // Animation constants
     private static final int ANIMATION_CYCLES = 5; // Number of full cycles before slowing down
@@ -110,6 +112,11 @@ public class RouletteFragment extends Fragment {
         // Get references to views
         barsContainer = view.findViewById(R.id.barsContainer);
         horizontalScrollView = view.findViewById(R.id.horizontalScrollView);
+        loadingSpinner = view.findViewById(R.id.loadingSpinner);
+
+        // Show spinner and hide scrollView initially
+        loadingSpinner.setVisibility(View.VISIBLE);
+        horizontalScrollView.setVisibility(View.GONE);
 
         // Initialize with demo data first to ensure we have something to display
         initializeDemoData();
@@ -178,11 +185,13 @@ public class RouletteFragment extends Fragment {
      */
     private void initializeDemoData() {
         barDataList.clear();
-        barDataList.add(new BarData("Demo Bar 1", "150 m"));
-        barDataList.add(new BarData("Demo Bar 2", "250 m"));
-        barDataList.add(new BarData("Demo Bar 3", "350 m"));
-        barDataList.add(new BarData("Demo Bar 4", "450 m"));
-        barDataList.add(new BarData("Demo Bar 5", "550 m"));
+
+        // Add some default bars so we always have something to display
+        barDataList.add(new BarData("Le Comptoir", "~350m"));
+        barDataList.add(new BarData("La Belle Époque", "~500m"));
+        barDataList.add(new BarData("Irish Corner", "~650m"));
+        barDataList.add(new BarData("Le Central", "~800m"));
+        barDataList.add(new BarData("Café des Arts", "~1.2km"));
     }
 
     /**
@@ -195,6 +204,12 @@ public class RouletteFragment extends Fragment {
         // Clear any existing views first
         barsContainer.removeAllViews();
         barViews.clear();
+
+        // Hide loading spinner when updating with actual bar data
+        if (loadingSpinner != null && barDataList.size() > 0) {
+            loadingSpinner.setVisibility(View.GONE);
+            horizontalScrollView.setVisibility(View.VISIBLE);
+        }
 
         // Create a copy for the animation (repeat several times for infinite scrolling
         // effect)
@@ -239,6 +254,14 @@ public class RouletteFragment extends Fragment {
         // Prevent multiple animations
         if (isAnimating)
             return;
+
+        // Check if barDataList is empty
+        if (barDataList.isEmpty()) {
+            // Show a message or log the issue
+            Log.d("RouletteFragment", "Cannot start animation - no bars available");
+            return;
+        }
+
         isAnimating = true;
 
         // Disable the button during animation
@@ -508,6 +531,12 @@ public class RouletteFragment extends Fragment {
      * Initialise la liste de bars pour l'animation
      */
     private void populateBarList() {
+        // Show loading spinner when starting to fetch bar data
+        if (loadingSpinner != null) {
+            loadingSpinner.setVisibility(View.VISIBLE);
+            horizontalScrollView.setVisibility(View.GONE);
+        }
+
         // Create the Retrofit instance
         Retrofit retrofit = new Retrofit.Builder()
                 .baseUrl(BASE_URL)
@@ -537,7 +566,9 @@ public class RouletteFragment extends Fragment {
                     List<String> barNames = new ArrayList<>();
 
                     for (OverpassResponse.Element element : response.body().elements) {
-                        if (element.tags != null && element.tags.amenity != null && element.tags.name != null && barDataList.size() < 10) { // ne pas en prendre plus de 10. Sera changé quand on aura l'historqiue
+                        if (element.tags != null && element.tags.amenity != null && element.tags.name != null
+                                && barDataList.size() < 10) { // ne pas en prendre plus de 10. Sera changé quand on aura
+                                                              // l'historqiue
                             Log.d("Overpass", element.tags.amenity.toUpperCase() + " trouvé : " +
                                     element.tags.name + " à Lat: " + element.lat + ", Lon: " + element.lon);
                             // Calculate distance between user's position and the bar
@@ -569,9 +600,11 @@ public class RouletteFragment extends Fragment {
                     GoogleMapsScraper.preloadBarImages(barNames, latitude, longitude);
                     Log.d("ImageLoading", "Préchargement de " + barNames.size() + " images démarré");
 
-                    // Now update the UI on the main thread
+                    // After processing is done, update the UI
                     if (isAdded() && getActivity() != null) {
                         getActivity().runOnUiThread(() -> {
+                            // At this point, barDataList has been populated
+                            // updateBarCardsUI will be called which will hide the spinner
                             updateBarCardsUI();
                         });
                     }
@@ -600,7 +633,18 @@ public class RouletteFragment extends Fragment {
 
             @Override
             public void onFailure(Call<OverpassResponse> call, Throwable t) {
-                Log.e("Overpass", "Erreur réseau : " + t.getMessage());
+                Log.e("RouletteFragment", "Error fetching bars: " + t.getMessage());
+
+                // Hide loading spinner on error
+                if (getActivity() != null && isAdded()) {
+                    getActivity().runOnUiThread(() -> {
+                        if (loadingSpinner != null) {
+                            loadingSpinner.setVisibility(View.GONE);
+                            horizontalScrollView.setVisibility(View.VISIBLE);
+                        }
+                    });
+                }
+
                 // Load demo data if API fails
                 if (isAdded() && getActivity() != null) {
                     getActivity().runOnUiThread(() -> {
@@ -624,9 +668,17 @@ public class RouletteFragment extends Fragment {
      * Update bar card with image from Google Maps
      */
     private void updateBarCardWithImage(ImageView imageView, BarData barData) {
+        // Find the spinner view in the parent layout
+        View parent = (View) imageView.getParent();
+        ProgressBar imageSpinner = parent.findViewById(R.id.imageLoadingSpinner);
+
         if (barData.getImage() != null) {
             // Image déjà chargée, l'utiliser directement
             imageView.setImageBitmap(barData.getImage());
+            // Hide the spinner when image is loaded
+            if (imageSpinner != null) {
+                imageSpinner.setVisibility(View.GONE);
+            }
             return;
         }
 
@@ -636,17 +688,29 @@ public class RouletteFragment extends Fragment {
             // Image trouvée dans le cache du préchargement
             barData.setImage(cachedImage);
             imageView.setImageBitmap(cachedImage);
+            // Hide the spinner when cached image is used
+            if (imageSpinner != null) {
+                imageSpinner.setVisibility(View.GONE);
+            }
             return;
         }
 
         // Placer une image placeholder en attendant
         imageView.setImageResource(R.drawable.ic_bar_placeholder);
+        // Show the spinner while loading
+        if (imageSpinner != null) {
+            imageSpinner.setVisibility(View.VISIBLE);
+        }
 
         // Créer un callback pour sauvegarder l'image quand elle sera chargée
         GoogleMapsScraper.ImageCallback imageCallback = bitmap -> {
             // Store the image in the BarData object
             if (bitmap != null) {
                 barData.setImage(bitmap);
+                // Hide the spinner when image is loaded
+                if (imageSpinner != null) {
+                    imageSpinner.setVisibility(View.GONE);
+                }
             }
         };
 
@@ -659,4 +723,4 @@ public class RouletteFragment extends Fragment {
         super.onDestroy();
         GoogleMapsScraper.shutdown();
     }
-} 
+}

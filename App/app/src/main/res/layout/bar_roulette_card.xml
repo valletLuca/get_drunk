@@ -29,12 +29,25 @@
             app:cardCornerRadius="12dp"
             app:cardElevation="2dp">
 
-            <ImageView
-                android:id="@+id/ivBarImage"
+            <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:scaleType="centerCrop"
-                android:src="@drawable/img_bar" />
+                android:layout_height="match_parent">
+
+                <ImageView
+                    android:id="@+id/ivBarImage"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/img_bar" />
+
+                <ProgressBar
+                    android:id="@+id/imageLoadingSpinner"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:layout_gravity="center"
+                    android:indeterminateTint="@color/button_red"
+                    android:visibility="visible" />
+            </FrameLayout>
         </androidx.cardview.widget.CardView>
 
         <TextView
