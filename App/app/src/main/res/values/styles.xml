@@ -9,7 +9,8 @@
         <item name="colorPrimary">@color/button_red</item>
         <item name="colorPrimaryDark">@color/background_dark</item>
         <item name="colorAccent">@color/accent_green</item>
-        <item name="android:font">@font/inter</item>
+        <item name="android:fontFamily">@font/inter_family</item>
+        <item name="fontFamily">@font/inter_family</item>
         <item name="android:windowBackground">@color/background_dark</item>
         <item name="bottomSheetDialogTheme">@style/BottomSheetDialogTheme</item>
     </style>
@@ -27,6 +28,8 @@
         <item name="android:backgroundDimEnabled">false</item>
         <item name="android:backgroundDimAmount">0</item>
         <item name="android:windowCloseOnTouchOutside">false</item>
+        <item name="android:fontFamily">@font/inter_family</item>
+        <item name="fontFamily">@font/inter_family</item>
     </style>
 
     <!-- Style for Bar Result Dialog -->
@@ -39,6 +42,8 @@
         <item name="android:windowCloseOnTouchOutside">false</item>
         <item name="android:backgroundDimEnabled">true</item>
         <item name="android:backgroundDimAmount">0.5</item>
+        <item name="android:fontFamily">@font/inter_family</item>
+        <item name="fontFamily">@font/inter_family</item>
     </style>
 
     <!-- Bottom Sheet Dialog Theme -->
@@ -49,6 +54,8 @@
         <item name="android:backgroundDimEnabled">true</item>
         <item name="android:backgroundDimAmount">0.5</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:fontFamily">@font/inter_family</item>
+        <item name="fontFamily">@font/inter_family</item>
     </style>
 
     <!-- Bottom Sheet Style -->
@@ -77,6 +84,8 @@
         <item name="android:backgroundDimEnabled">true</item>
         <item name="android:windowAnimationStyle">@null</item>
         <item name="bottomSheetStyle">@style/CustomBottomSheetStyle</item>
+        <item name="android:fontFamily">@font/inter_family</item>
+        <item name="fontFamily">@font/inter_family</item>
     </style>
 
     <style name="CustomBottomSheetStyle" parent="Widget.MaterialComponents.BottomSheet.Modal">
@@ -107,6 +116,7 @@
     <style name="BottomNavigationTextStyle">
         <item name="android:textSize">12sp</item>
         <item name="android:textStyle">normal</item>
-        <item name="fontFamily">sans-serif</item>
+        <item name="fontFamily">@font/inter_family</item>
+        <item name="android:fontFamily">@font/inter_family</item>
     </style>
 </resources> 

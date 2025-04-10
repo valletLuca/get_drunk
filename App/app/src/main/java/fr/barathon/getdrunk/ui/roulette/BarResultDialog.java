@@ -12,6 +12,7 @@ import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Parcelable;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -23,6 +24,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.RatingBar;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -50,6 +52,8 @@ public class BarResultDialog extends DialogFragment {
     private String barAddress;
     private float barRating;
     private boolean hasImage;
+
+    private String googleMapsUrl;
     private Bitmap barImage; // Stored in memory, not in arguments
 
     public static BarResultDialog newInstance(String barName, String barDistance, String barAddress, float barRating) {
@@ -67,6 +71,8 @@ public class BarResultDialog extends DialogFragment {
         args.putBoolean(ARG_HAS_IMAGE, barImage != null);
         dialog.setArguments(args);
         dialog.barImage = barImage; // Store bitmap directly in the instance
+        
+
         return dialog;
     }
 
@@ -139,7 +145,8 @@ public class BarResultDialog extends DialogFragment {
         // Configurer les boutons
         btnViewMap.setOnClickListener(v -> {
             // Ouvrir Google Maps avec l'adresse
-            openGoogleMaps(barAddress);
+            Log.d("BarResultDialog", "Opening Google Maps for: " + barName + " at " + barAddress);
+            openGoogleMaps(barAddress, barName);
         });
 
         btnClose.setOnClickListener(v -> {
@@ -160,20 +167,21 @@ public class BarResultDialog extends DialogFragment {
     /**
      * Ouvre Google Maps avec l'adresse spécifiée
      */
-    private void openGoogleMaps(String address) {
-        try {
-            Uri gmmIntentUri = Uri.parse("geo:0,0?q=" + Uri.encode(address));
-            Intent mapIntent = new Intent(Intent.ACTION_VIEW, gmmIntentUri);
-            mapIntent.setPackage("com.google.android.apps.maps");
+    private void openGoogleMaps(String address, String barName) {
 
-            if (mapIntent.resolveActivity(requireActivity().getPackageManager()) != null) {
-                startActivity(mapIntent);
-            }
-        } catch (Exception e) {
-            // Fallback en cas d'erreur
-            Uri uri = Uri.parse("https://maps.google.com/maps?q=" + Uri.encode(address));
+        try {
+            // Créer l'URI pour Google Maps
+            Log.d("OpenGoogleMaps", "Opening Google Maps with address: " + address + " and bar name: " + barName);
+            Uri uri = Uri.parse("https://www.google.com/maps/search/" + Uri.encode(barName) + "+" + Uri.encode(address));
             Intent intent = new Intent(Intent.ACTION_VIEW, uri);
             startActivity(intent);
+        } catch (Exception e) {
+            // Gérer l'erreur si Google Maps n'est pas installé ou si l'URI est invalide
+            Log.e("OpenGoogleMaps", "Error opening Google Maps: " + e.getMessage());
+            // Optionnel : Afficher un message à l'utilisateur
+            if (getActivity() != null) {
+                Toast.makeText(getActivity(), "Impossible d'ouvrir Google Maps", Toast.LENGTH_SHORT).show();
+            }
         }
     }
 }
