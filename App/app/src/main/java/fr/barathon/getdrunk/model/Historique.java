@@ -7,6 +7,10 @@ package fr.barathon.getdrunk.model;
 import androidx.room.Entity;
 import androidx.room.ForeignKey;
 import androidx.room.PrimaryKey;
+
+import java.sql.Date;
+import java.sql.Timestamp;
+
 @Entity(
         foreignKeys = @ForeignKey(
                 entity = Bar.class,
@@ -19,5 +23,5 @@ public class Historique {
     @PrimaryKey(autoGenerate = true)
     public int id;
     public int barID;
-    public String date;
+    public Timestamp date;
 }

@@ -35,5 +35,8 @@ public interface BarDAO {
     Bar findByNameAndCity(String nom, String ville);
     @Query("DELETE FROM Bar")
     void deleteAllBars();
+
+    @Query("SELECT * FROM bar WHERE nom = :nom LIMIT 1")
+    Bar findByName(String nom);
 }
 

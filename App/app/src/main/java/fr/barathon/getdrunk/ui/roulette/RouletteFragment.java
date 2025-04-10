@@ -40,6 +40,7 @@ import fr.barathon.getdrunk.data.Converters;
 import fr.barathon.getdrunk.databinding.FragmentRouletteBinding;
 import fr.barathon.getdrunk.model.Adresse;
 import fr.barathon.getdrunk.model.Bar;
+import fr.barathon.getdrunk.model.Historique;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -201,6 +202,7 @@ public class RouletteFragment extends Fragment {
             if (!isAnimating) {
                 startRouletteAnimation();
             }
+            saveHistorique();
         });
 
         // Reload the list of bars with the current location
@@ -741,6 +743,7 @@ public class RouletteFragment extends Fragment {
                         AppDatabase.class,
                         "barathon_database"
                 ).allowMainThreadQueries()
+                .fallbackToDestructiveMigration() // Ajoutez cette ligne
                 .build();
         // Vérifier si la BDD est accessible
         int barCount = appDatabase.barDao().getAllBars().size();
@@ -787,6 +790,36 @@ public class RouletteFragment extends Fragment {
         }
     }
 
+    private void saveHistorique() {
+        AppDatabase appDatabase = Room.databaseBuilder(
+                        requireContext(),
+                        AppDatabase.class,
+                        "barathon_database"
+                ).allowMainThreadQueries()
+                .fallbackToDestructiveMigration() // Ajoutez cette ligne
+                .build();
+
+        // Vérifier si la BDD est accessible
+        int historiqueCount = appDatabase.historiqueDao().getAllHistoriques().size();
+        Log.d("DATABASE_DEBUG", "Historique existants: " + historiqueCount);
+        if (selectedBarIndex != -1){
+            int actualBarIndex = selectedBarIndex % barDataList.size();
+            String barName = barDataList.get(actualBarIndex).getName();
+            // Chercher l'ID de ce bar dans la base de données
+            Bar selectedBar = appDatabase.barDao().findByName(barName);
+            if (selectedBar != null){
+                Historique historique = new Historique();
+                historique.barID = selectedBar.id;
+                historique.date = new java.sql.Timestamp(System.currentTimeMillis());
+                // Insérer l'historique
+                appDatabase.historiqueDao().insert(historique);
+            }
+            else {
+                Log.d("DATABASE_DEBUG", "Bar non trouvé dans la base de données: " + barName);
+            }
+        }
+    }
+
     private String getAddressFromCoordinates(double latitude, double longitude) {
         Geocoder geocoder = new Geocoder(getContext(), Locale.getDefault());
         try {
@@ -815,7 +848,9 @@ public class RouletteFragment extends Fragment {
                     requireContext(),
                     AppDatabase.class,
                     "barathon_database"
-            ).allowMainThreadQueries().build();
+            ).allowMainThreadQueries()
+                    .fallbackToDestructiveMigration() // Ajoutez cette ligne
+                    .build();
 
             // Ordre important : d'abord les tables qui ont des clés étrangères
             Log.d("DATABASE_DEBUG", "Suppression des bars...");
