@@ -8,11 +8,12 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background_dark">
+    android:background="@color/background_dark"
+    android:paddingHorizontal="5dp">
 
     <TextView
         android:id="@+id/tvAppTitle"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
         android:shadowColor="#E0D1D1"
@@ -25,6 +26,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
+
     <TextView
         android:id="@+id/tvQuestion"
         android:layout_width="wrap_content"
@@ -79,17 +81,17 @@
                 android:id="@+id/horizontalScrollView"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:scrollbars="none"
                 android:paddingTop="16dp"
-                android:paddingBottom="16dp">
+                android:paddingBottom="16dp"
+                android:scrollbars="none">
 
                 <LinearLayout
                     android:id="@+id/barsContainer"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:minHeight="100dp">
-                    
+                    android:minHeight="100dp"
+                    android:orientation="horizontal">
+
                 </LinearLayout>
 
             </HorizontalScrollView>
@@ -129,8 +131,6 @@
     <com.google.android.material.slider.RangeSlider
         android:id="@+id/sliderDistance"
         android:layout_width="0dp"
-        app:trackColor="@color/white"
-        app:thumbColor="@color/button_red"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="16dp"
         android:layout_marginStart="16dp"
@@ -138,5 +138,7 @@
         android:layout_marginEnd="16dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@id/tvDistance" />
+        app:layout_constraintTop_toTopOf="@id/tvDistance"
+        app:thumbColor="@color/button_red"
+        app:trackColor="@color/white" />
 </androidx.constraintlayout.widget.ConstraintLayout>

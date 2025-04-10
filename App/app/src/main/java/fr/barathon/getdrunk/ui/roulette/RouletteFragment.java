@@ -125,29 +125,37 @@ public class RouletteFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         reloadBars(view);
 
-        // set up slider
+        // DEBUT SLIDER
+        this.maximumDistance = 2500;
         RangeSlider maxDistanceSlider = view.findViewById(R.id.sliderDistance);
         maxDistanceSlider.setValueFrom(0);
         maxDistanceSlider.setValueTo(10);
-        maxDistanceSlider.setStepSize(0.2f);
-
-        // Set decimals to only one
-        this.maximumDistance = 5000;
+        maxDistanceSlider.setStepSize(0.1f);
+        maxDistanceSlider.setValues(new ArrayList<>(List.of(maximumDistance / 1000.0f)));
 
         TextView tvDistance = view.findViewById(R.id.tvDistance);
         tvDistance.setText(String.format(Locale.getDefault(), "Distance maximum: %.1f km", maximumDistance / 1000.0));
 
         maxDistanceSlider.setLabelFormatter(value -> String.format(Locale.getDefault(), "%.1f km", value));
-        maxDistanceSlider.addOnChangeListener(
-                (slider, value, fromUser) -> {
-                    // Convert slider value to meters (value is in km, multiply by 1000 for meters)
-                    maximumDistance = (int) (value * 1000);
-                    Log.d("RouletteFragment", "Distance max: " + maximumDistance + " meters");
-                    // Update the bar cards based on the new distance
-                    tvDistance.setText(String.format(Locale.getDefault(), "Distance maximum: %.1f km", value));
-                    // Reload bars with the new distance value
-                    getLastLocation();
-                });
+        maxDistanceSlider.addOnSliderTouchListener(new RangeSlider.OnSliderTouchListener() {
+            @Override
+            public void onStartTrackingTouch(@NonNull RangeSlider slider) {
+                // Appelé quand l'utilisateur commence à toucher le slider (optionnel)
+            }
+
+            @Override
+            public void onStopTrackingTouch(@NonNull RangeSlider slider) {
+                // Convert slider value to meters (value is in km, multiply by 1000 for meters)
+                maximumDistance = (int) (slider.getValues().get(0) * 1000);
+                Log.d("RouletteFragment", "Distance max: " + maximumDistance + " meters");
+                // Update the bar cards based on the new distance
+                tvDistance.setText(String.format(Locale.getDefault(), "Distance maximum: %.1f km", maximumDistance / 1000.0));
+                // Reload bars with the new distance value
+                getLastLocation();
+            }
+        });
+        //FIN SLIDER
+
 
         boolean isFirstLaunch = requireContext()
                 .getSharedPreferences("app_preferences", 0)
