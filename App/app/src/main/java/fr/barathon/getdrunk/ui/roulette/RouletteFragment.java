@@ -47,6 +47,8 @@ import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
 import com.google.android.gms.tasks.OnSuccessListener;
+import com.google.android.material.slider.RangeSlider;
+import com.google.android.material.slider.Slider;
 
 import android.location.Location;
 import androidx.core.app.ActivityCompat;
@@ -95,6 +97,7 @@ public class RouletteFragment extends Fragment {
     private List<BarData> barDataList = new ArrayList<>();
     private List<View> barViews = new ArrayList<>();
     private Random random = new Random();
+    private int maximumDistance;
     private int selectedBarIndex = -1;
     private int cardWidth = 120; // Width of each bar card in dp
     private boolean isAnimating = false;
@@ -120,7 +123,55 @@ public class RouletteFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        reloadBars(view);
 
+        // set up slider
+        RangeSlider maxDistanceSlider = view.findViewById(R.id.sliderDistance);
+        maxDistanceSlider.setValueFrom(0);
+        maxDistanceSlider.setValueTo(10);
+        maxDistanceSlider.setStepSize(0.2f);
+
+        // Set decimals to only one
+        this.maximumDistance = 5000;
+
+        TextView tvDistance = view.findViewById(R.id.tvDistance);
+        tvDistance.setText(String.format(Locale.getDefault(), "Distance maximum: %.1f km", maximumDistance / 1000.0));
+
+        maxDistanceSlider.setLabelFormatter(value -> String.format(Locale.getDefault(), "%.1f km", value));
+        maxDistanceSlider.addOnChangeListener(
+                (slider, value, fromUser) -> {
+                    // Convert slider value to meters (value is in km, multiply by 1000 for meters)
+                    maximumDistance = (int) (value * 1000);
+                    Log.d("RouletteFragment", "Distance max: " + maximumDistance + " meters");
+                    // Update the bar cards based on the new distance
+                    tvDistance.setText(String.format(Locale.getDefault(), "Distance maximum: %.1f km", value));
+                    // Reload bars with the new distance value
+                    getLastLocation();
+                });
+
+        boolean isFirstLaunch = requireContext()
+                .getSharedPreferences("app_preferences", 0)
+                .getBoolean("is_first_launch", true);
+        if (isFirstLaunch) {
+            showWarningBottomSheet();
+        }
+        // Géolocalisation de l'utilisateur
+        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this.getActivity());
+
+        // Vérifier si la permission est accordée
+        if (ContextCompat.checkSelfPermission(this.getActivity(),
+                Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+            // Si la permission est accordée, récupérer la localisation
+            getLastLocation();
+        } else {
+            // Si la permission n'est pas accordée, demander la permission
+            ActivityCompat.requestPermissions(this.getActivity(),
+                    new String[] { Manifest.permission.ACCESS_FINE_LOCATION }, REQUEST_LOCATION_PERMISSION);
+        }
+    }
+
+    /* Bar loadings */
+    private void reloadBars(View view) {
         // Get references to views
         barsContainer = view.findViewById(R.id.barsContainer);
         horizontalScrollView = view.findViewById(R.id.horizontalScrollView);
@@ -144,24 +195,9 @@ public class RouletteFragment extends Fragment {
             }
         });
 
-        boolean isFirstLaunch = requireContext()
-                .getSharedPreferences("app_preferences", 0)
-                .getBoolean("is_first_launch", true);
-        if (isFirstLaunch) {
-            showWarningBottomSheet();
-        }
-        // Géolocalisation de l'utilisateur
-        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this.getActivity());
-
-        // Vérifier si la permission est accordée
-        if (ContextCompat.checkSelfPermission(this.getActivity(),
-                Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
-            // Si la permission est accordée, récupérer la localisation
-            getLastLocation();
-        } else {
-            // Si la permission n'est pas accordée, demander la permission
-            ActivityCompat.requestPermissions(this.getActivity(),
-                    new String[] { Manifest.permission.ACCESS_FINE_LOCATION }, REQUEST_LOCATION_PERMISSION);
+        // Reload the list of bars with the current location
+        if (latitude != 0 && longitude != 0) {
+            populateBarList();
         }
     }
 
@@ -199,17 +235,12 @@ public class RouletteFragment extends Fragment {
     private void initializeDemoData() {
         barDataList.clear();
 
-        // Add some default bars so we always have something to display
-        barDataList.add(new BarData("Le Comptoir", "~350m"));
-        barDataList.add(new BarData("La Belle Époque", "~500m"));
-        barDataList.add(new BarData("Irish Corner", "~650m"));
-        barDataList.add(new BarData("Le Central", "~800m"));
-        barDataList.add(new BarData("Café des Arts", "~1.2km"));
     }
 
     /**
      * Updates the UI with bar cards based on barDataList
      */
+
     private void updateBarCardsUI() {
         if (barsContainer == null)
             return;
@@ -580,7 +611,9 @@ public class RouletteFragment extends Fragment {
 
         // Create the query to get nearby bars
         String query = String.format(Locale.US,
-                "[out:json];node[amenity~\"bar|cafe|nightclub|biergarten\"](around:5000,%f,%f);out;", latitude,
+                "[out:json];node[amenity~\"bar|cafe|nightclub|biergarten\"](around:" + this.maximumDistance
+                        + ",%f,%f);out;",
+                latitude,
                 longitude);
 
         // Make the request

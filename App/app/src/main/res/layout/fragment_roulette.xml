@@ -120,22 +120,23 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:text="Distance maximum : 500m"
+        android:text="Distance maximum:"
         android:textColor="@color/white"
         android:textSize="14sp"
         app:layout_constraintStart_toStartOf="@+id/btnDraw"
         app:layout_constraintTop_toBottomOf="@+id/btnDraw" />
 
-    <TextView
-        android:id="@+id/tvChanger"
-        android:layout_width="wrap_content"
+    <com.google.android.material.slider.RangeSlider
+        android:id="@+id/sliderDistance"
+        android:layout_width="0dp"
+        app:trackColor="@color/white"
+        app:thumbColor="@color/button_red"
         android:layout_height="wrap_content"
-        android:text="Changer"
-        android:textColor="@color/white"
-        android:textSize="14sp"
-        android:textStyle="bold"
-        app:layout_constraintBottom_toBottomOf="@+id/tvDistance"
-        app:layout_constraintEnd_toEndOf="@+id/btnDraw"
-        app:layout_constraintTop_toTopOf="@+id/tvDistance" />
-
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginEnd="16dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@id/tvDistance" />
 </androidx.constraintlayout.widget.ConstraintLayout>
