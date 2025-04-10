@@ -63,27 +63,37 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/ivArrow">
 
-        <HorizontalScrollView
-            android:id="@+id/horizontalScrollView"
+        <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:scrollbars="none"
-            android:paddingTop="16dp"
-            android:paddingBottom="16dp">
+            android:minHeight="132dp">
 
-            <LinearLayout
-                android:id="@+id/barsContainer"
-                android:layout_width="wrap_content"
+            <ProgressBar
+                android:id="@+id/loadingSpinner"
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:layout_gravity="center"
+                android:indeterminateTint="@color/button_red" />
+
+            <HorizontalScrollView
+                android:id="@+id/horizontalScrollView"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:minHeight="100dp"
-                >
+                android:scrollbars="none"
+                android:paddingTop="16dp"
+                android:paddingBottom="16dp">
 
+                <LinearLayout
+                    android:id="@+id/barsContainer"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:minHeight="100dp">
+                    
+                </LinearLayout>
 
-
-
-            </LinearLayout>
-        </HorizontalScrollView>
+            </HorizontalScrollView>
+        </FrameLayout>
     </androidx.cardview.widget.CardView>
 
     <com.google.android.material.button.MaterialButton
@@ -94,10 +104,12 @@
         android:layout_marginTop="24dp"
         android:layout_marginEnd="24dp"
         android:backgroundTint="@color/button_red"
+        android:fontFamily="@font/inter"
         android:text="Tirer au sort"
         android:textAllCaps="false"
         android:textColor="@color/white"
         android:textSize="16sp"
+        android:textStyle="bold"
         app:cornerRadius="8dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

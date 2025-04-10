@@ -9,6 +9,8 @@ import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Color;
+import android.location.Address;
+import android.location.Geocoder;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -21,6 +23,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.ImageView;
 import android.widget.HorizontalScrollView;
+import android.widget.ProgressBar;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -32,7 +35,11 @@ import androidx.lifecycle.ViewModelProvider;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
 
+import fr.barathon.getdrunk.data.AppDatabase;
+import fr.barathon.getdrunk.data.Converters;
 import fr.barathon.getdrunk.databinding.FragmentRouletteBinding;
+import fr.barathon.getdrunk.model.Adresse;
+import fr.barathon.getdrunk.model.Bar;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -43,6 +50,8 @@ import com.google.android.gms.tasks.OnSuccessListener;
 
 import android.location.Location;
 import androidx.core.app.ActivityCompat;
+import androidx.room.Room;
+
 import android.Manifest;
 import fr.barathon.getdrunk.OverpassResponse;
 import fr.barathon.getdrunk.OverpassService;
@@ -54,14 +63,30 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Random;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.net.URLEncoder;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import android.os.AsyncTask;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import fr.barathon.getdrunk.BarImageProvider;
+import fr.barathon.getdrunk.network.GoogleMapsScraper;
 
 public class RouletteFragment extends Fragment {
+    private String city_;
+    private String houseNumber_;
+    private String postcode_;
+    private String street_;
+    private String country_;
     private FusedLocationProviderClient fusedLocationClient;
     private double latitude;
     private double longitude;
 
     private static final String BASE_URL = "https://overpass-api.de/";
-    private static final String QUERY_TEMPLATE = "[out:json];(node[\"amenity\"=\"bar\"](around:1000,%f,%f););out body;";
     private static final int REQUEST_LOCATION_PERMISSION = 1;
 
     private FragmentRouletteBinding binding;
@@ -74,6 +99,7 @@ public class RouletteFragment extends Fragment {
     private int cardWidth = 120; // Width of each bar card in dp
     private boolean isAnimating = false;
     private Handler handler = new Handler(Looper.getMainLooper());
+    private ProgressBar loadingSpinner;
 
     // Animation constants
     private static final int ANIMATION_CYCLES = 5; // Number of full cycles before slowing down
@@ -98,6 +124,11 @@ public class RouletteFragment extends Fragment {
         // Get references to views
         barsContainer = view.findViewById(R.id.barsContainer);
         horizontalScrollView = view.findViewById(R.id.horizontalScrollView);
+        loadingSpinner = view.findViewById(R.id.loadingSpinner);
+
+        // Show spinner and hide scrollView initially
+        loadingSpinner.setVisibility(View.VISIBLE);
+        horizontalScrollView.setVisibility(View.GONE);
 
         // Initialize with demo data first to ensure we have something to display
         initializeDemoData();
@@ -107,6 +138,7 @@ public class RouletteFragment extends Fragment {
 
         // Set up draw button click listener
         view.findViewById(R.id.btnDraw).setOnClickListener(v -> {
+            saveDatabase();
             if (!isAnimating) {
                 startRouletteAnimation();
             }
@@ -166,11 +198,13 @@ public class RouletteFragment extends Fragment {
      */
     private void initializeDemoData() {
         barDataList.clear();
-        barDataList.add(new BarData("Demo Bar 1", "150 m"));
-        barDataList.add(new BarData("Demo Bar 2", "250 m"));
-        barDataList.add(new BarData("Demo Bar 3", "350 m"));
-        barDataList.add(new BarData("Demo Bar 4", "450 m"));
-        barDataList.add(new BarData("Demo Bar 5", "550 m"));
+
+        // Add some default bars so we always have something to display
+        barDataList.add(new BarData("Le Comptoir", "~350m"));
+        barDataList.add(new BarData("La Belle Époque", "~500m"));
+        barDataList.add(new BarData("Irish Corner", "~650m"));
+        barDataList.add(new BarData("Le Central", "~800m"));
+        barDataList.add(new BarData("Café des Arts", "~1.2km"));
     }
 
     /**
@@ -183,6 +217,12 @@ public class RouletteFragment extends Fragment {
         // Clear any existing views first
         barsContainer.removeAllViews();
         barViews.clear();
+
+        // Hide loading spinner when updating with actual bar data
+        if (loadingSpinner != null && barDataList.size() > 0) {
+            loadingSpinner.setVisibility(View.GONE);
+            horizontalScrollView.setVisibility(View.VISIBLE);
+        }
 
         // Create a copy for the animation (repeat several times for infinite scrolling
         // effect)
@@ -206,6 +246,9 @@ public class RouletteFragment extends Fragment {
             nameTextView.setText(barData.getName());
             distanceTextView.setText(barData.getDistance());
 
+            // Load image from Google Maps
+            updateBarCardWithImage(barImageView, barData);
+
             // Store the view for later reference
             barViews.add(barView);
 
@@ -224,6 +267,14 @@ public class RouletteFragment extends Fragment {
         // Prevent multiple animations
         if (isAnimating)
             return;
+
+        // Check if barDataList is empty
+        if (barDataList.isEmpty()) {
+            // Show a message or log the issue
+            Log.d("RouletteFragment", "Cannot start animation - no bars available");
+            return;
+        }
+
         isAnimating = true;
 
         // Disable the button during animation
@@ -338,7 +389,7 @@ public class RouletteFragment extends Fragment {
 
                     // Utiliser cet index pour afficher la popup
                     showBarResultDialog(originalBarIndex);
-                }, 100); // Délai pour stabilisation avant de calculer
+                }, 100); // Délai pour stabilisation avant de calcupler
             }
         });
 
@@ -354,12 +405,13 @@ public class RouletteFragment extends Fragment {
         if (barIndex >= 0 && barIndex < barDataList.size()) {
             BarData selectedBar = barDataList.get(barIndex);
 
-            // Créer et afficher le dialogue
+            // Créer et afficher le dialogue avec l'image du bar
             BarResultDialog dialog = BarResultDialog.newInstance(
                     selectedBar.getName(),
                     selectedBar.getDistance(),
                     selectedBar.getAddress(),
-                    5.0f // Note par défaut pour l'exemple
+                    5.0f, // Note par défaut pour l'exemple
+                    selectedBar.getImage() // Pass the bar image
             );
 
             dialog.show(getChildFragmentManager(), "BarResultDialog");
@@ -403,15 +455,38 @@ public class RouletteFragment extends Fragment {
         private String name;
         private String distance;
         private String address;
+        private Bitmap image;
+        private String imageUrl;
+        private String city;
+        private String houseNumber;
+        private String postcode;
+        private String street;
+
+        private String country;
 
         public BarData(String name, String distance) {
             this(name, distance, "");
+        }
+
+        public BarData(String name, String distance, String address, String city, String houseNumber, String postcode, String street, String country) {
+            this.name = name;
+            this.distance = distance;
+            this.address = address;
+            this.city = city;
+            this.houseNumber = houseNumber;
+            this.postcode = postcode;
+            this.street = street;
+            this.image = null;
+            this.imageUrl = null;
+            this.country = country;
         }
 
         public BarData(String name, String distance, String address) {
             this.name = name;
             this.distance = distance;
             this.address = address;
+            this.image = null;
+            this.imageUrl = null;
         }
 
         public String getName() {
@@ -424,6 +499,22 @@ public class RouletteFragment extends Fragment {
 
         public String getAddress() {
             return address;
+        }
+
+        public Bitmap getImage() {
+            return image;
+        }
+
+        public void setImage(Bitmap image) {
+            this.image = image;
+        }
+
+        public String getImageUrl() {
+            return imageUrl;
+        }
+
+        public void setImageUrl(String imageUrl) {
+            this.imageUrl = imageUrl;
         }
     }
 
@@ -472,6 +563,12 @@ public class RouletteFragment extends Fragment {
      * Initialise la liste de bars pour l'animation
      */
     private void populateBarList() {
+        // Show loading spinner when starting to fetch bar data
+        if (loadingSpinner != null) {
+            loadingSpinner.setVisibility(View.VISIBLE);
+            horizontalScrollView.setVisibility(View.GONE);
+        }
+
         // Create the Retrofit instance
         Retrofit retrofit = new Retrofit.Builder()
                 .baseUrl(BASE_URL)
@@ -496,29 +593,54 @@ public class RouletteFragment extends Fragment {
 
                     // Log the response
                     Log.d("Overpass", "Réponse réussie :");
+
+                    // Liste pour collecter tous les noms de bars
+                    List<String> barNames = new ArrayList<>();
+
                     for (OverpassResponse.Element element : response.body().elements) {
-                        if (element.tags != null && element.tags.amenity != null && element.tags.name != null) {
-                            Log.d("Overpass", element.tags.amenity.toUpperCase() + " trouvé : " +
-                                    element.tags.name + " à Lat: " + element.lat + ", Lon: " + element.lon);
+                        if (element.tags != null && element.tags.get("amenity") != null && element.tags.get("name") != null && barDataList.size() < 10) { //CHANGER LE 10 PAR 10 + NB DANS L'HISTORIQUE
+                            Log.d("Overpass", element.tags.get("amenity").toUpperCase() + " trouvé : " +
+                                    element.tags.get("name") + " à Lat: " + element.lat + ", Lon: " + element.lon);
                             // Calculate distance between user's position and the bar
                             double distance = calculateDistance(latitude, longitude, element.lat, element.lon);
                             // Convert distance to meters
                             String distanceString = String.format(Locale.US, "%.0f m", distance);
+                            // Extract address components
+
+                            String address = getAddressFromCoordinates(element.lat, element.lon);
+                            Log.e("Adresse", address);
+
                             // Create a new BarData instance with the distance
-                            BarData barData = new BarData(element.tags.name, distanceString);
+                            BarData barData = new BarData(element.tags.get("name"), distanceString, address, city_, houseNumber_, postcode_, street_, country_);
                             // Add the bar to the list
                             barDataList.add(barData);
+
+                            // Collecter le nom du bar pour le préchargement des images
+                            barNames.add(element.tags.get("name"));
+
                         }
                     }
 
                     // If we got no results, add some demo data
                     if (barDataList.isEmpty()) {
                         initializeDemoData();
+
+                        // Collecter les noms des bars de démonstration
+                        barNames.clear();
+                        for (BarData barData : barDataList) {
+                            barNames.add(barData.getName());
+                        }
                     }
 
-                    // Now update the UI on the main thread
+                    // Lancer le préchargement de toutes les images en parallèle
+                    GoogleMapsScraper.preloadBarImages(barNames, latitude, longitude);
+                    Log.d("ImageLoading", "Préchargement de " + barNames.size() + " images démarré");
+
+                    // After processing is done, update the UI
                     if (isAdded() && getActivity() != null) {
                         getActivity().runOnUiThread(() -> {
+                            // At this point, barDataList has been populated
+                            // updateBarCardsUI will be called which will hide the spinner
                             updateBarCardsUI();
                         });
                     }
@@ -531,6 +653,14 @@ public class RouletteFragment extends Fragment {
                     if (isAdded() && getActivity() != null) {
                         getActivity().runOnUiThread(() -> {
                             initializeDemoData();
+
+                            // Précharger les images des bars de démonstration
+                            List<String> demoBarNames = new ArrayList<>();
+                            for (BarData barData : barDataList) {
+                                demoBarNames.add(barData.getName());
+                            }
+                            GoogleMapsScraper.preloadBarImages(demoBarNames, latitude, longitude);
+
                             updateBarCardsUI();
                         });
                     }
@@ -539,15 +669,144 @@ public class RouletteFragment extends Fragment {
 
             @Override
             public void onFailure(Call<OverpassResponse> call, Throwable t) {
-                Log.e("Overpass", "Erreur réseau : " + t.getMessage());
+                Log.e("RouletteFragment", "Error fetching bars: " + t.getMessage());
+
+                // Hide loading spinner on error
+                if (getActivity() != null && isAdded()) {
+                    getActivity().runOnUiThread(() -> {
+                        if (loadingSpinner != null) {
+                            loadingSpinner.setVisibility(View.GONE);
+                            horizontalScrollView.setVisibility(View.VISIBLE);
+                        }
+                    });
+                }
+
                 // Load demo data if API fails
                 if (isAdded() && getActivity() != null) {
                     getActivity().runOnUiThread(() -> {
                         initializeDemoData();
+
+                        // Précharger les images des bars de démonstration
+                        List<String> demoBarNames = new ArrayList<>();
+                        for (BarData barData : barDataList) {
+                            demoBarNames.add(barData.getName());
+                        }
+                        GoogleMapsScraper.preloadBarImages(demoBarNames, latitude, longitude);
+
                         updateBarCardsUI();
                     });
                 }
             }
         });
+    }
+
+    /**
+     * Update bar card with image from Google Maps
+     */
+    private void updateBarCardWithImage(ImageView imageView, BarData barData) {
+        // Find the spinner view in the parent layout
+        View parent = (View) imageView.getParent();
+        ProgressBar imageSpinner = parent.findViewById(R.id.imageLoadingSpinner);
+
+        if (barData.getImage() != null) {
+            // Image déjà chargée, l'utiliser directement
+            imageView.setImageBitmap(barData.getImage());
+            // Hide the spinner when image is loaded
+            if (imageSpinner != null) {
+                imageSpinner.setVisibility(View.GONE);
+            }
+            return;
+        }
+
+        // Vérifier si l'image est déjà dans le cache
+        Bitmap cachedImage = GoogleMapsScraper.getCachedImage(barData.getName());
+        if (cachedImage != null) {
+            // Image trouvée dans le cache du préchargement
+            barData.setImage(cachedImage);
+            imageView.setImageBitmap(cachedImage);
+            // Hide the spinner when cached image is used
+            if (imageSpinner != null) {
+                imageSpinner.setVisibility(View.GONE);
+            }
+            return;
+        }
+
+        // Placer une image placeholder en attendant
+        imageView.setImageResource(R.drawable.ic_bar_placeholder);
+        // Show the spinner while loading
+        if (imageSpinner != null) {
+            imageSpinner.setVisibility(View.VISIBLE);
+        }
+
+        // Créer un callback pour sauvegarder l'image quand elle sera chargée
+        GoogleMapsScraper.ImageCallback imageCallback = bitmap -> {
+            // Store the image in the BarData object
+            if (bitmap != null) {
+                barData.setImage(bitmap);
+                // Hide the spinner when image is loaded
+                if (imageSpinner != null) {
+                    imageSpinner.setVisibility(View.GONE);
+                }
+            }
+        };
+
+        // Charge l'image si elle n'a pas été préchargée
+        GoogleMapsScraper.loadBarImage(barData.getName(), latitude, longitude, imageView, imageCallback);
+    }
+
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+        GoogleMapsScraper.shutdown();
+    }
+
+    private void saveDatabase(){
+        //Add bars to Database
+        AppDatabase appDatabase = Room.databaseBuilder(
+                        requireContext(),
+                        AppDatabase.class,
+                        "barathon_database"
+                ).allowMainThreadQueries()
+                .build();
+        for (BarData barData: barDataList) {
+            Adresse adresse = new Adresse();
+            adresse.ville = barData.city;
+            adresse.codePostal = Integer.parseInt(barData.postcode);
+            adresse.rue = barData.street;
+            adresse.numero = Integer.parseInt(barData.houseNumber);
+            adresse.pays = barData.country;
+            // Insérer l'adresse et récupérer son ID
+            long adresseId = appDatabase.adresseDao().insert(adresse);
+
+            Bar bar = new Bar();
+            bar.nom = barData.name;
+            bar.adresseID = (int)adresseId;
+            if (barData.getImage() != null) {
+                bar.image = Converters.fromBitmap(barData.getImage());
+                bar.image_url = barData.getImageUrl();
+            }
+            // Insérer le bar
+            appDatabase.barDao().insert(bar);
+        }
+    }
+
+    private String getAddressFromCoordinates(double latitude, double longitude) {
+        Geocoder geocoder = new Geocoder(getContext(), Locale.getDefault());
+        try {
+            List<Address> addresses = geocoder.getFromLocation(latitude, longitude, 1);
+            if (addresses != null && !addresses.isEmpty()) {
+                Address address = addresses.get(0);
+                city_ = address.getLocality();
+                street_ = address.getThoroughfare();
+                houseNumber_ = address.getSubThoroughfare();
+                postcode_ = address.getPostalCode();
+                country_ = address.getCountryName();
+                return String.format("%s %s, %s %s", houseNumber_ != null ? houseNumber_ : "",
+                        street_ != null ? street_ : "", postcode_ != null ? postcode_ : "", city_ != null ? city_ : "").trim();
+            }
+        } catch (Exception e) {
+            Log.e("Geocoder", "Erreur lors de la récupération de l'adresse : " + e.getMessage());
+        }
+        return "Adresse inconnue";
     }
 }

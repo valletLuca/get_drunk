@@ -12,7 +12,6 @@ public class Adresse {
     @PrimaryKey(autoGenerate = true)
     public int id;
     public String pays;
-    public String region;
     public String ville;
     public int codePostal;
     public String rue;

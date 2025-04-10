@@ -20,14 +20,13 @@
         android:paddingHorizontal="16dp"
         android:paddingBottom="24dp">
 
-        <View
-            android:id="@+id/dragHandle"
+        <androidx.cardview.widget.CardView
             android:layout_width="150dp"
             android:layout_height="6dp"
             android:layout_gravity="center_horizontal"
-            android:layout_marginTop="8dp"
-            android:layout_marginBottom="16dp"
-            android:background="#DDDDDD" />
+            android:layout_marginBottom="8dp"
+            app:cardBackgroundColor="@color/text_secondary"
+            app:cardCornerRadius="1000dp" />
 
         <TextView
             android:id="@+id/tvWarningTitle"

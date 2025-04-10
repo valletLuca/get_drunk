@@ -15,8 +15,8 @@ import fr.barathon.getdrunk.model.Historique;
 
 @Dao
 public interface HistoriqueDAO {
-    @Insert
-    void insert(Historique historique);
+    @Insert(onConflict = androidx.room.OnConflictStrategy.REPLACE)
+    long insert(Historique historique);
 
     @Delete
     void delete(Historique historique);

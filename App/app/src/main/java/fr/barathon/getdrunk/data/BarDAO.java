@@ -15,8 +15,8 @@ import fr.barathon.getdrunk.model.Bar;
 
 @Dao
 public interface BarDAO {
-    @Insert
-    void insert(Bar bar);
+    @Insert(onConflict = androidx.room.OnConflictStrategy.REPLACE)
+    long insert(Bar bar);
 
     @Delete
     void delete(Bar bar);

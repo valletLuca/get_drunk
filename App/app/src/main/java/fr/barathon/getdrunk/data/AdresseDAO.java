@@ -14,8 +14,8 @@ import java.util.List;
 import fr.barathon.getdrunk.model.Adresse;
 @Dao
 public interface AdresseDAO {
-    @Insert
-    void insert(Adresse adresse);
+    @Insert(onConflict = androidx.room.OnConflictStrategy.REPLACE)
+    long insert(Adresse adresse);
 
     @Delete
     void delete(Adresse adresse);

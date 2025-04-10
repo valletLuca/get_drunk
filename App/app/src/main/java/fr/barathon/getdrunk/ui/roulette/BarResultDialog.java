@@ -6,10 +6,13 @@ package fr.barathon.getdrunk.ui.roulette;
 
 import android.app.Dialog;
 import android.content.Intent;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Parcelable;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -21,6 +24,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.RatingBar;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -30,6 +34,7 @@ import androidx.fragment.app.DialogFragment;
 import com.google.android.material.button.MaterialButton;
 
 import fr.barathon.getdrunk.R;
+import fr.barathon.getdrunk.network.GoogleMapsScraper;
 
 /**
  * Dialog qui affiche les détails d'un bar sélectionné après le tirage au sort
@@ -40,20 +45,34 @@ public class BarResultDialog extends DialogFragment {
     private static final String ARG_BAR_DISTANCE = "bar_distance";
     private static final String ARG_BAR_ADDRESS = "bar_address";
     private static final String ARG_BAR_RATING = "bar_rating";
+    private static final String ARG_HAS_IMAGE = "has_image";
 
     private String barName;
     private String barDistance;
     private String barAddress;
     private float barRating;
+    private boolean hasImage;
+
+    private String googleMapsUrl;
+    private Bitmap barImage; // Stored in memory, not in arguments
 
     public static BarResultDialog newInstance(String barName, String barDistance, String barAddress, float barRating) {
+        return newInstance(barName, barDistance, barAddress, barRating, null);
+    }
+
+    public static BarResultDialog newInstance(String barName, String barDistance, String barAddress, float barRating,
+            Bitmap barImage) {
         BarResultDialog dialog = new BarResultDialog();
         Bundle args = new Bundle();
         args.putString(ARG_BAR_NAME, barName);
         args.putString(ARG_BAR_DISTANCE, barDistance);
         args.putString(ARG_BAR_ADDRESS, barAddress);
         args.putFloat(ARG_BAR_RATING, barRating);
+        args.putBoolean(ARG_HAS_IMAGE, barImage != null);
         dialog.setArguments(args);
+        dialog.barImage = barImage; // Store bitmap directly in the instance
+        
+
         return dialog;
     }
 
@@ -67,6 +86,7 @@ public class BarResultDialog extends DialogFragment {
             barDistance = getArguments().getString(ARG_BAR_DISTANCE, "");
             barAddress = getArguments().getString(ARG_BAR_ADDRESS, "");
             barRating = getArguments().getFloat(ARG_BAR_RATING, 5.0f);
+            hasImage = getArguments().getBoolean(ARG_HAS_IMAGE, false);
         }
     }
 
@@ -106,6 +126,17 @@ public class BarResultDialog extends DialogFragment {
         tvAddress.setText(barAddress);
         ratingBar.setRating(barRating);
 
+        // Set the bar image if available
+        if (barImage != null) {
+            ivBarImage.setImageBitmap(barImage);
+        } else if (hasImage) {
+            // If we don't have the bitmap but know we should, try to fetch it
+            fetchBarImage(ivBarImage);
+        } else {
+            // Use default image from drawable
+            ivBarImage.setImageResource(R.drawable.img_bar);
+        }
+
         // Animer l'apparition du dialogue
         Animation fadeIn = AnimationUtils.loadAnimation(getContext(), android.R.anim.fade_in);
         fadeIn.setDuration(500);
@@ -114,7 +145,8 @@ public class BarResultDialog extends DialogFragment {
         // Configurer les boutons
         btnViewMap.setOnClickListener(v -> {
             // Ouvrir Google Maps avec l'adresse
-            openGoogleMaps(barAddress);
+            Log.d("BarResultDialog", "Opening Google Maps for: " + barName + " at " + barAddress);
+            openGoogleMaps(barAddress, barName);
         });
 
         btnClose.setOnClickListener(v -> {
@@ -123,22 +155,33 @@ public class BarResultDialog extends DialogFragment {
     }
 
     /**
+     * Fetch the bar image if it wasn't passed directly
+     */
+    private void fetchBarImage(ImageView imageView) {
+        if (barName != null && !barName.isEmpty() && getActivity() != null) {
+            // Attempt to fetch the image directly using the GoogleMapsScraper
+            GoogleMapsScraper.loadBarImage(barName, 0, 0, imageView);
+        }
+    }
+
+    /**
      * Ouvre Google Maps avec l'adresse spécifiée
      */
-    private void openGoogleMaps(String address) {
-        try {
-            Uri gmmIntentUri = Uri.parse("geo:0,0?q=" + Uri.encode(address));
-            Intent mapIntent = new Intent(Intent.ACTION_VIEW, gmmIntentUri);
-            mapIntent.setPackage("com.google.android.apps.maps");
+    private void openGoogleMaps(String address, String barName) {
 
-            if (mapIntent.resolveActivity(requireActivity().getPackageManager()) != null) {
-                startActivity(mapIntent);
-            }
-        } catch (Exception e) {
-            // Fallback en cas d'erreur
-            Uri uri = Uri.parse("https://maps.google.com/maps?q=" + Uri.encode(address));
+        try {
+            // Créer l'URI pour Google Maps
+            Log.d("OpenGoogleMaps", "Opening Google Maps with address: " + address + " and bar name: " + barName);
+            Uri uri = Uri.parse("https://www.google.com/maps/search/" + Uri.encode(barName) + "+" + Uri.encode(address));
             Intent intent = new Intent(Intent.ACTION_VIEW, uri);
             startActivity(intent);
+        } catch (Exception e) {
+            // Gérer l'erreur si Google Maps n'est pas installé ou si l'URI est invalide
+            Log.e("OpenGoogleMaps", "Error opening Google Maps: " + e.getMessage());
+            // Optionnel : Afficher un message à l'utilisateur
+            if (getActivity() != null) {
+                Toast.makeText(getActivity(), "Impossible d'ouvrir Google Maps", Toast.LENGTH_SHORT).show();
+            }
         }
     }
 }
