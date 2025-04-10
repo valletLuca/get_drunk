@@ -487,75 +487,7 @@ public class RouletteFragment extends Fragment {
         }
     }
 
-    /**
-     * Helper class to hold bar data
-     */
-    private static class BarData {
-        private String name;
-        private String distance;
-        private String address;
-        private Bitmap image;
-        private String imageUrl;
-        private String city;
-        private String houseNumber;
-        private String postcode;
-        private String street;
 
-        private String country;
-
-        public BarData(String name, String distance) {
-            this(name, distance, "");
-        }
-
-        public BarData(String name, String distance, String address, String city, String houseNumber, String postcode, String street, String country) {
-            this.name = name;
-            this.distance = distance;
-            this.address = address;
-            this.city = city;
-            this.houseNumber = houseNumber;
-            this.postcode = postcode;
-            this.street = street;
-            this.image = null;
-            this.imageUrl = null;
-            this.country = country;
-        }
-
-        public BarData(String name, String distance, String address) {
-            this.name = name;
-            this.distance = distance;
-            this.address = address;
-            this.image = null;
-            this.imageUrl = null;
-        }
-
-        public String getName() {
-            return name;
-        }
-
-        public String getDistance() {
-            return distance;
-        }
-
-        public String getAddress() {
-            return address;
-        }
-
-        public Bitmap getImage() {
-            return image;
-        }
-
-        public void setImage(Bitmap image) {
-            this.image = image;
-        }
-
-        public String getImageUrl() {
-            return imageUrl;
-        }
-
-        public void setImageUrl(String imageUrl) {
-            this.imageUrl = imageUrl;
-        }
-    }
 
     private void showWarningBottomSheet() {
         WarningBottomSheetDialog bottomSheet = WarningBottomSheetDialog.newInstance();
@@ -710,21 +642,7 @@ public class RouletteFragment extends Fragment {
                     });
                 }
 
-                // Load demo data if API fails
-                if (isAdded() && getActivity() != null) {
-                    getActivity().runOnUiThread(() -> {
-                        initializeDemoData();
-
-                        // Précharger les images des bars de démonstration
-                        List<String> demoBarNames = new ArrayList<>();
-                        for (BarData barData : barDataList) {
-                            demoBarNames.add(barData.getName());
-                        }
-                        GoogleMapsScraper.preloadBarImages(demoBarNames, latitude, longitude);
-
-                        updateBarCardsUI();
-                    });
-                }
+                reloadBars(getView());
             }
         });
     }
@@ -759,6 +677,31 @@ public class RouletteFragment extends Fragment {
             }
             return;
         }
+
+        // Vérifier si le bar n'est pas déjà dans la BDD
+        AppDatabase appDatabase = Room.databaseBuilder(
+                requireContext(),
+                AppDatabase.class,
+                "barathon_database"
+        ).allowMainThreadQueries()
+                .build();
+
+        Log.d("DATABASE_DEBUG", "Recherche de l'image dans la BDD pour le bar: " + barData.getName() + " à " + barData.city);
+        Bar existingBar = appDatabase.barDao().findByNameAndCity(barData.getName(), barData.city);
+        if (existingBar != null) {
+            Log.d("DATABASE_DEBUG", "Bar existant trouvée: " + existingBar.nom);
+            // Image trouvée dans la BDD
+            barData.setImage(Converters.toBitmap(existingBar.image));
+            imageView.setImageBitmap(barData.getImage());
+            Log.d("DATABASE_DEBUG", "Utilisation de l'image présente dans la BDD");
+            // Hide the spinner when cached image is used
+            if (imageSpinner != null) {
+                imageSpinner.setVisibility(View.GONE);
+            }
+            return;
+        }
+        Log.d("DATABASE_DEBUG", "Aucune image trouvée pour le bar: " + barData.getName());
+
 
         // Placer une image placeholder en attendant
         imageView.setImageResource(R.drawable.ic_bar_placeholder);
@@ -891,6 +834,76 @@ public class RouletteFragment extends Fragment {
             Log.d("DATABASE_DEBUG", "Réinitialisation terminée. Bars: " + barCount + ", Adresses: " + adresseCount);
         } catch (Exception e) {
             Log.e("DATABASE_DEBUG", "Erreur lors de la réinitialisation: " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * Helper class to hold bar data
+     */
+    private static class BarData {
+        private String name;
+        private String distance;
+        private String address;
+        private Bitmap image;
+        private String imageUrl;
+        private String city;
+        private String houseNumber;
+        private String postcode;
+        private String street;
+
+        private String country;
+
+        public BarData(String name, String distance) {
+            this(name, distance, "");
+        }
+
+        public BarData(String name, String distance, String address, String city, String houseNumber, String postcode, String street, String country) {
+            this.name = name;
+            this.distance = distance;
+            this.address = address;
+            this.city = city;
+            this.houseNumber = houseNumber;
+            this.postcode = postcode;
+            this.street = street;
+            this.image = null;
+            this.imageUrl = null;
+            this.country = country;
+        }
+
+        public BarData(String name, String distance, String address) {
+            this.name = name;
+            this.distance = distance;
+            this.address = address;
+            this.image = null;
+            this.imageUrl = null;
+        }
+
+        public String getName() {
+            return name;
+        }
+
+        public String getDistance() {
+            return distance;
+        }
+
+        public String getAddress() {
+            return address;
+        }
+
+        public Bitmap getImage() {
+            return image;
+        }
+
+        public void setImage(Bitmap image) {
+            this.image = image;
+        }
+
+        public String getImageUrl() {
+            return imageUrl;
+        }
+
+        public void setImageUrl(String imageUrl) {
+            this.imageUrl = imageUrl;
         }
     }
 }

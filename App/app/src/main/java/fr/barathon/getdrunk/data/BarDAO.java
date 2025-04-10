@@ -30,6 +30,9 @@ public interface BarDAO {
     @Query("SELECT * FROM Bar WHERE nom = :nom AND adresseID = :adresseID LIMIT 1")
     Bar findByNameAndAddress(String nom, int adresseID);
 
+
+    @Query("SELECT * FROM Bar WHERE nom = :nom AND adresseID = (select adresseID from Adresse where ville = :ville LIMIT 1) LIMIT 1")
+    Bar findByNameAndCity(String nom, String ville);
     @Query("DELETE FROM Bar")
     void deleteAllBars();
 }
