@@ -843,6 +843,8 @@ public class RouletteFragment extends Fragment implements RouletteAnimationHelpe
 
         // Sauvegarder l'historique
         databaseHelper.saveHistorique(barIndex, barDataList);
+        // Reload la liste des bars
+        populateBarList();
     }
 
     /**
