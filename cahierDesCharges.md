@@ -15,8 +15,8 @@ Les objectifs pédagogiques sont :
 #### Références
 
 
-[lien vers google maps](https://www.google.fr/maps) 
-[lien vers les alcooliques anonymes](https://alcooliques-anonymes.fr/)
+-[Lien vers google maps](https://www.google.fr/maps) 
+-[Lien vers les alcooliques anonymes](https://alcooliques-anonymes.fr/)
 
 
 ### Description des fonctionnalités
@@ -77,3 +77,4 @@ Les actions du joueur sont les suivantes :
 - L’application vous envoie une notification toutes les X minutes (définis à l’avance) pour vous informer qu’il est temps de changer de bar avec l’adresse du prochain bar. 
 - Ajouter des bars en favoris
 - Faire une roulette avec les bars préférés de l’utilisateur
+- Mettre des retours haptiques
