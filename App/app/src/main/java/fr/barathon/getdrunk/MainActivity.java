@@ -16,6 +16,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.provider.Settings;
+import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.Toast;
@@ -74,7 +75,11 @@ public class MainActivity extends AppCompatActivity {
 
         BottomNavigationView navView = findViewById(R.id.nav_view);
         NavController navController = Navigation.findNavController(this, R.id.nav_host_fragment_activity_main);
-        NavigationUI.setupWithNavController(binding.navView, navController);
+        navView.setOnItemSelectedListener(item -> {
+            triggerHapticFeedback(binding.getRoot());
+            NavigationUI.onNavDestinationSelected(item, navController);
+            return true;
+        });
     }
 
 
@@ -83,8 +88,25 @@ public class MainActivity extends AppCompatActivity {
         super.onResume();
         checkAndRequestNotificationPermission();
         checkNotificationEnabled();
-        NotificationSchedule();
-        startPeriodicNotifications();
+        if (notificationsEnabledByUser()) {
+            NotificationSchedule();
+            startPeriodicNotifications();
+        }
+        else {
+            stopPeriodicNotifications();
+        }
+    }
+
+    public void refreshAfterParams() {
+        checkAndRequestNotificationPermission();
+        checkNotificationEnabled();
+        if (notificationsEnabledByUser()) {
+            NotificationSchedule();
+            startPeriodicNotifications();
+        }
+        else {
+            stopPeriodicNotifications();
+        }
     }
 
 
@@ -151,10 +173,14 @@ public class MainActivity extends AppCompatActivity {
                 // (Re)set flag after scheduling
                 prefs.edit().putBoolean(PREF_NOTIFICATION_SCHEDULED, true).apply();
 
-            }, 60 * 30 * 1000);
+            }, 30* 60 * 1000);
         }
     }
 
+    private boolean notificationsEnabledByUser() {
+        SharedPreferences prefs = getSharedPreferences("user_settings", MODE_PRIVATE);
+        return prefs.getBoolean("notif_enabled", true); // true par défaut
+    }
 
 
     private void checkNotificationEnabled() {
@@ -166,6 +192,7 @@ public class MainActivity extends AppCompatActivity {
             // Configurer le bouton dans votre layout
             Button activerButton = bottomSheetView.findViewById(R.id.btnAcceptWarning);
             activerButton.setOnClickListener(view -> {
+                triggerHapticFeedback(view);
                 Intent intent = new Intent();
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                     intent.setAction(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
@@ -187,10 +214,26 @@ public class MainActivity extends AppCompatActivity {
         public void run() {
             Intent intent = new Intent(MainActivity.this, NotificationReceiver.class);
             intent.setAction("com.example.timerapp.NOTIFY");
-            sendBroadcast(intent);
-            notificationHandler.postDelayed(this, 30 * 60 * 1000);
+            if (notificationsEnabledByUser()) {
+                sendBroadcast(intent);
+                notificationHandler.postDelayed(this, 30 * 60 * 1000);
+            }
         }
     };
+
+
+    public void triggerHapticFeedback(View view) {
+        SharedPreferences prefs = getSharedPreferences("user_settings", MODE_PRIVATE);
+        boolean haptiqueEnabled = prefs.getBoolean("haptique_enabled", true);
+        if (haptiqueEnabled) {
+            Log.d("Haptic", "Retour haptique activé.");
+            view.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY);
+        } else {
+            Log.d("Haptic", "Retour haptique désactivé.");
+        }
+    }
+
+
 
     private void startPeriodicNotifications() {
         notificationHandler.post(notificationRunnable);
