@@ -537,7 +537,7 @@ public class RouletteFragment extends Fragment {
                     List<String> barNames = new ArrayList<>();
 
                     for (OverpassResponse.Element element : response.body().elements) {
-                        if (element.tags != null && element.tags.amenity != null && element.tags.name != null) {
+                        if (element.tags != null && element.tags.amenity != null && element.tags.name != null && barDataList.size() < 10) { // ne pas en prendre plus de 10. Sera changé quand on aura l'historqiue
                             Log.d("Overpass", element.tags.amenity.toUpperCase() + " trouvé : " +
                                     element.tags.name + " à Lat: " + element.lat + ", Lon: " + element.lon);
                             // Calculate distance between user's position and the bar
