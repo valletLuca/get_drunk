@@ -64,4 +64,8 @@ dependencies {
     
     // OkHttp for Google Maps scraping
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+
+    //Glide
+    implementation("com.github.bumptech.glide:glide:4.15.1")
+    annotationProcessor("com.github.bumptech.glide:compiler:4.15.1")
 }

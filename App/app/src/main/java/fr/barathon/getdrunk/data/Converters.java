@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory;
 import androidx.room.TypeConverter;
 
 import java.io.ByteArrayOutputStream;
+import java.sql.Timestamp;
 
 public class Converters {
     @TypeConverter
@@ -18,5 +19,15 @@ public class Converters {
     @TypeConverter
     public static Bitmap toBitmap(byte[] bytes) {
         return BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+    }
+
+    @TypeConverter
+    public static Timestamp fromTimestamp(Long value) {
+        return value == null ? null : new Timestamp(value);
+    }
+
+    @TypeConverter
+    public static Long timestampToLong(Timestamp timestamp) {
+        return timestamp == null ? null : timestamp.getTime();
     }
 }

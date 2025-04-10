@@ -40,18 +40,6 @@
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
-            <RatingBar
-                android:id="@+id/rating_bar"
-                style="?android:attr/ratingBarStyleSmall"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:isIndicator="true"
-                android:numStars="5"
-                android:progressTint="#FFD700"
-                android:rating="4.5"
-                android:stepSize="0.5" />
-
             <TextView
                 android:id="@+id/text_date"
                 android:layout_width="match_parent"
@@ -61,14 +49,6 @@
                 android:textColor="#666666"
                 android:textSize="14sp" />
 
-            <TextView
-                android:id="@+id/text_distance"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="~350m"
-                android:textColor="#14532D"
-                android:textSize="14sp" />
         </LinearLayout>
     </LinearLayout>
 </androidx.cardview.widget.CardView>

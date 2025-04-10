@@ -25,4 +25,8 @@ public class Bar {
     public Float note; // Pas encore rempli
     public String horaireOuverture; // Pas encore rempli
     public String image_url;
+
+    public Object getName() {
+        return nom;
+    }
 }

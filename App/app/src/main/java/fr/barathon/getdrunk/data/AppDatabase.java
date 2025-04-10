@@ -12,7 +12,7 @@ import fr.barathon.getdrunk.model.Adresse;
 import fr.barathon.getdrunk.model.Bar;
 import fr.barathon.getdrunk.model.Historique;
 
-@Database(entities = {Bar.class, Adresse.class, Historique.class}, version = 1)
+@Database(entities = {Bar.class, Adresse.class, Historique.class}, version = 2)
 @TypeConverters({Converters.class})
 public abstract class AppDatabase extends RoomDatabase {
     public abstract BarDAO barDao();
