@@ -369,12 +369,13 @@ public class RouletteFragment extends Fragment {
         if (barIndex >= 0 && barIndex < barDataList.size()) {
             BarData selectedBar = barDataList.get(barIndex);
 
-            // Créer et afficher le dialogue
+            // Créer et afficher le dialogue avec l'image du bar
             BarResultDialog dialog = BarResultDialog.newInstance(
                     selectedBar.getName(),
                     selectedBar.getDistance(),
                     selectedBar.getAddress(),
-                    5.0f // Note par défaut pour l'exemple
+                    5.0f, // Note par défaut pour l'exemple
+                    selectedBar.getImage() // Pass the bar image
             );
 
             dialog.show(getChildFragmentManager(), "BarResultDialog");
@@ -587,7 +588,7 @@ public class RouletteFragment extends Fragment {
     }
 
     /**
-     * Update a single bar card with image (now uses local images)
+     * Update bar card with image from Google Maps
      */
     private void updateBarCardWithImage(ImageView imageView, BarData barData) {
         if (barData.getImage() != null) {
@@ -595,8 +596,16 @@ public class RouletteFragment extends Fragment {
             return;
         }
 
-        // Use our local image provider instead of network scraping
-        GoogleMapsScraper.loadBarImage(barData.getName(), latitude, longitude, imageView);
+        // Create a custom callback to save the image in the BarData object
+        GoogleMapsScraper.ImageCallback imageCallback = bitmap -> {
+            // Store the image in the BarData object
+            if (bitmap != null) {
+                barData.setImage(bitmap);
+            }
+        };
+
+        // Use our GoogleMapsScraper to load the image
+        GoogleMapsScraper.loadBarImage(barData.getName(), latitude, longitude, imageView, imageCallback);
     }
 
     @Override
