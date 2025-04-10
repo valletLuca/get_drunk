@@ -38,5 +38,8 @@ public interface BarDAO {
 
     @Query("SELECT * FROM bar WHERE nom = :nom LIMIT 1")
     Bar findByName(String nom);
-}
 
+    @Query("SELECT * FROM bar WHERE id = :id LIMIT 1")
+    Bar findById(int id);
+
+}

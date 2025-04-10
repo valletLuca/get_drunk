@@ -69,6 +69,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Random;
+import java.util.stream.Collectors;
 
 /**
  * Fragment principal pour la fonctionnalité de roulette de bars.
@@ -386,8 +387,32 @@ public class RouletteFragment extends Fragment implements RouletteAnimationHelpe
             // Liste pour collecter tous les noms de bars
             List<String> barNames = new ArrayList<>();
 
+            // Récuperer tous les bars de l'historique depuis HistoriqueDAO
+
+            AppDatabase database = Room.databaseBuilder(
+                    requireContext(),
+                    AppDatabase.class,
+                    "barathon_database")
+                    .allowMainThreadQueries()
+                    .fallbackToDestructiveMigration()
+                    .build();
+
+            // Récupérer les bars de l'historique
+            List<Historique> historiques = database.historiqueDao().getAllHistoriques();
+            List<String> historiqueBarsNames = historiques.stream()
+                    .map(historique -> {
+                        Bar bar = database.barDao().getBarById(historique.barID);
+                        return bar != null ? bar.nom : null;
+                    })
+                    .filter(name -> name != null)
+                    .collect(Collectors.toList());
+
             // Traiter les éléments et ajouter les bars à la liste
             for (OverpassResponse.Element element : response.body().elements) {
+                if(historiqueBarsNames.contains(element.tags.get("name"))) {
+                    Log.d(TAG, "Bar déjà dans l'historique: " + element.tags.get("name"));
+                    continue; // Ignorer les bars déjà dans l'historique
+                }
                 if (isValidBarElement(element) && barDataList.size() < MAX_BARS) {
                     addBarFromElement(element, barNames);
                 }
