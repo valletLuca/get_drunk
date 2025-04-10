@@ -690,21 +690,9 @@ public class RouletteFragment extends Fragment {
                     if (response.code() > 0) {
                         Log.e("Overpass", "Code d'erreur : " + response.code());
                     }
-                    // Load demo data if API fails
-                    if (isAdded() && getActivity() != null) {
-                        getActivity().runOnUiThread(() -> {
-                            initializeDemoData();
+                    // Retry
+                    reloadBars(getView());
 
-                            // Précharger les images des bars de démonstration
-                            List<String> demoBarNames = new ArrayList<>();
-                            for (BarData barData : barDataList) {
-                                demoBarNames.add(barData.getName());
-                            }
-                            GoogleMapsScraper.preloadBarImages(demoBarNames, latitude, longitude);
-
-                            updateBarCardsUI();
-                        });
-                    }
                 }
             }
 
