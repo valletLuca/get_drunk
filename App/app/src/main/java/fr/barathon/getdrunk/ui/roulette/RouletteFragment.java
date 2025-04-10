@@ -9,6 +9,8 @@ import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Color;
+import android.location.Address;
+import android.location.Geocoder;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -33,7 +35,11 @@ import androidx.lifecycle.ViewModelProvider;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
 
+import fr.barathon.getdrunk.data.AppDatabase;
+import fr.barathon.getdrunk.data.Converters;
 import fr.barathon.getdrunk.databinding.FragmentRouletteBinding;
+import fr.barathon.getdrunk.model.Adresse;
+import fr.barathon.getdrunk.model.Bar;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -44,6 +50,8 @@ import com.google.android.gms.tasks.OnSuccessListener;
 
 import android.location.Location;
 import androidx.core.app.ActivityCompat;
+import androidx.room.Room;
+
 import android.Manifest;
 import fr.barathon.getdrunk.OverpassResponse;
 import fr.barathon.getdrunk.OverpassService;
@@ -69,12 +77,16 @@ import fr.barathon.getdrunk.BarImageProvider;
 import fr.barathon.getdrunk.network.GoogleMapsScraper;
 
 public class RouletteFragment extends Fragment {
+    private String city_;
+    private String houseNumber_;
+    private String postcode_;
+    private String street_;
+    private String country_;
     private FusedLocationProviderClient fusedLocationClient;
     private double latitude;
     private double longitude;
 
     private static final String BASE_URL = "https://overpass-api.de/";
-    private static final String QUERY_TEMPLATE = "[out:json];(node[\"amenity\"=\"bar\"](around:1000,%f,%f););out body;";
     private static final int REQUEST_LOCATION_PERMISSION = 1;
 
     private FragmentRouletteBinding binding;
@@ -126,6 +138,7 @@ public class RouletteFragment extends Fragment {
 
         // Set up draw button click listener
         view.findViewById(R.id.btnDraw).setOnClickListener(v -> {
+            saveDatabase();
             if (!isAnimating) {
                 startRouletteAnimation();
             }
@@ -444,9 +457,28 @@ public class RouletteFragment extends Fragment {
         private String address;
         private Bitmap image;
         private String imageUrl;
+        private String city;
+        private String houseNumber;
+        private String postcode;
+        private String street;
+
+        private String country;
 
         public BarData(String name, String distance) {
             this(name, distance, "");
+        }
+
+        public BarData(String name, String distance, String address, String city, String houseNumber, String postcode, String street, String country) {
+            this.name = name;
+            this.distance = distance;
+            this.address = address;
+            this.city = city;
+            this.houseNumber = houseNumber;
+            this.postcode = postcode;
+            this.street = street;
+            this.image = null;
+            this.imageUrl = null;
+            this.country = country;
         }
 
         public BarData(String name, String distance, String address) {
@@ -566,22 +598,26 @@ public class RouletteFragment extends Fragment {
                     List<String> barNames = new ArrayList<>();
 
                     for (OverpassResponse.Element element : response.body().elements) {
-                        if (element.tags != null && element.tags.amenity != null && element.tags.name != null
-                                && barDataList.size() < 10) { // ne pas en prendre plus de 10. Sera changé quand on aura
-                                                              // l'historqiue
-                            Log.d("Overpass", element.tags.amenity.toUpperCase() + " trouvé : " +
-                                    element.tags.name + " à Lat: " + element.lat + ", Lon: " + element.lon);
+                        if (element.tags != null && element.tags.get("amenity") != null && element.tags.get("name") != null && barDataList.size() < 10) { //CHANGER LE 10 PAR 10 + NB DANS L'HISTORIQUE
+                            Log.d("Overpass", element.tags.get("amenity").toUpperCase() + " trouvé : " +
+                                    element.tags.get("name") + " à Lat: " + element.lat + ", Lon: " + element.lon);
                             // Calculate distance between user's position and the bar
                             double distance = calculateDistance(latitude, longitude, element.lat, element.lon);
                             // Convert distance to meters
                             String distanceString = String.format(Locale.US, "%.0f m", distance);
+                            // Extract address components
+
+                            String address = getAddressFromCoordinates(element.lat, element.lon);
+                            Log.e("Adresse", address);
+
                             // Create a new BarData instance with the distance
-                            BarData barData = new BarData(element.tags.name, distanceString);
+                            BarData barData = new BarData(element.tags.get("name"), distanceString, address, city_, houseNumber_, postcode_, street_, country_);
                             // Add the bar to the list
                             barDataList.add(barData);
 
                             // Collecter le nom du bar pour le préchargement des images
-                            barNames.add(element.tags.name);
+                            barNames.add(element.tags.get("name"));
+
                         }
                     }
 
@@ -722,5 +758,55 @@ public class RouletteFragment extends Fragment {
     public void onDestroy() {
         super.onDestroy();
         GoogleMapsScraper.shutdown();
+    }
+
+    private void saveDatabase(){
+        //Add bars to Database
+        AppDatabase appDatabase = Room.databaseBuilder(
+                        requireContext(),
+                        AppDatabase.class,
+                        "barathon_database"
+                ).allowMainThreadQueries()
+                .build();
+        for (BarData barData: barDataList) {
+            Adresse adresse = new Adresse();
+            adresse.ville = barData.city;
+            adresse.codePostal = Integer.parseInt(barData.postcode);
+            adresse.rue = barData.street;
+            adresse.numero = Integer.parseInt(barData.houseNumber);
+            adresse.pays = barData.country;
+            // Insérer l'adresse et récupérer son ID
+            long adresseId = appDatabase.adresseDao().insert(adresse);
+
+            Bar bar = new Bar();
+            bar.nom = barData.name;
+            bar.adresseID = (int)adresseId;
+            if (barData.getImage() != null) {
+                bar.image = Converters.fromBitmap(barData.getImage());
+                bar.image_url = barData.getImageUrl();
+            }
+            // Insérer le bar
+            appDatabase.barDao().insert(bar);
+        }
+    }
+
+    private String getAddressFromCoordinates(double latitude, double longitude) {
+        Geocoder geocoder = new Geocoder(getContext(), Locale.getDefault());
+        try {
+            List<Address> addresses = geocoder.getFromLocation(latitude, longitude, 1);
+            if (addresses != null && !addresses.isEmpty()) {
+                Address address = addresses.get(0);
+                city_ = address.getLocality();
+                street_ = address.getThoroughfare();
+                houseNumber_ = address.getSubThoroughfare();
+                postcode_ = address.getPostalCode();
+                country_ = address.getCountryName();
+                return String.format("%s %s, %s %s", houseNumber_ != null ? houseNumber_ : "",
+                        street_ != null ? street_ : "", postcode_ != null ? postcode_ : "", city_ != null ? city_ : "").trim();
+            }
+        } catch (Exception e) {
+            Log.e("Geocoder", "Erreur lors de la récupération de l'adresse : " + e.getMessage());
+        }
+        return "Adresse inconnue";
     }
 }
