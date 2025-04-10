@@ -151,7 +151,7 @@ public class MainActivity extends AppCompatActivity {
                 // (Re)set flag after scheduling
                 prefs.edit().putBoolean(PREF_NOTIFICATION_SCHEDULED, true).apply();
 
-            }, 10 * 1000);
+            }, 60 * 30 * 1000);
         }
     }
 
@@ -188,7 +188,7 @@ public class MainActivity extends AppCompatActivity {
             Intent intent = new Intent(MainActivity.this, NotificationReceiver.class);
             intent.setAction("com.example.timerapp.NOTIFY");
             sendBroadcast(intent);
-            notificationHandler.postDelayed(this, 10 * 1000);
+            notificationHandler.postDelayed(this, 30 * 60 * 1000);
         }
     };
 
