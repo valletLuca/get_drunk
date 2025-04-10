@@ -115,6 +115,8 @@ public class RouletteFragment extends Fragment implements RouletteAnimationHelpe
     private List<BarData> barDataList = new ArrayList<>();
     private List<View> barViews = new ArrayList<>();
     private Random random = new Random();
+
+    private RouletteViewModel rouletteViewModel;
     // endregion
 
     // region Variables: Helpers
@@ -129,7 +131,7 @@ public class RouletteFragment extends Fragment implements RouletteAnimationHelpe
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         // Initialiser le ViewModel
-        RouletteViewModel viewModel = new ViewModelProvider(this).get(RouletteViewModel.class);
+        rouletteViewModel = new ViewModelProvider(requireActivity()).get(RouletteViewModel.class);
 
         // Initialiser le binding
         binding = FragmentRouletteBinding.inflate(inflater, container, false);
@@ -219,19 +221,20 @@ public class RouletteFragment extends Fragment implements RouletteAnimationHelpe
      * Configure le slider de distance
      */
     private void setupDistanceSlider(View view) {
-        // Initialiser la distance maximale par défaut (en mètres)
-        this.maximumDistance = 2500;
+        // Récupérer la distance maximale depuis le ViewModel (en km)
+        float savedMaxDistance = rouletteViewModel.getMaxDistanceValue();
+        this.maximumDistance = (int)(savedMaxDistance * 1000); // Conversion en mètres
 
         // Configurer le slider
         RangeSlider maxDistanceSlider = view.findViewById(R.id.sliderDistance);
         maxDistanceSlider.setValueFrom(0);
         maxDistanceSlider.setValueTo(10);
         maxDistanceSlider.setStepSize(0.1f);
-        maxDistanceSlider.setValues(new ArrayList<>(List.of(maximumDistance / 1000.0f)));
+        maxDistanceSlider.setValues(new ArrayList<>(List.of(savedMaxDistance))); // Utiliser la valeur sauvegardée
 
         // Configurer le texte de distance
         TextView tvDistance = view.findViewById(R.id.tvDistance);
-        tvDistance.setText(String.format(Locale.getDefault(), "Distance maximum: %.1f km", maximumDistance / 1000.0));
+        tvDistance.setText(String.format(Locale.getDefault(), "Distance maximum: %.1f km", savedMaxDistance));
 
         // Configurer le formateur d'étiquette
         maxDistanceSlider.setLabelFormatter(value -> String.format(Locale.getDefault(), "%.1f km", value));
@@ -246,12 +249,16 @@ public class RouletteFragment extends Fragment implements RouletteAnimationHelpe
             @Override
             public void onStopTrackingTouch(@NonNull RangeSlider slider) {
                 // Convertir la valeur du slider en mètres
-                maximumDistance = (int) (slider.getValues().get(0) * 1000);
+                float distanceKm = slider.getValues().get(0);
+                maximumDistance = (int) (distanceKm * 1000);
                 Log.d(TAG, "Distance max: " + maximumDistance + " mètres");
+
+                // Sauvegarder dans le ViewModel
+                rouletteViewModel.setMaxDistance(distanceKm);
 
                 // Mettre à jour l'UI
                 tvDistance.setText(
-                        String.format(Locale.getDefault(), "Distance maximum: %.1f km", maximumDistance / 1000.0));
+                        String.format(Locale.getDefault(), "Distance maximum: %.1f km", distanceKm));
 
                 // Recharger les bars avec la nouvelle distance
                 getLastLocation();
