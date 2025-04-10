@@ -54,6 +54,18 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Random;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.net.URLEncoder;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import android.os.AsyncTask;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import fr.barathon.getdrunk.BarImageProvider;
+import fr.barathon.getdrunk.network.GoogleMapsScraper;
 
 public class RouletteFragment extends Fragment {
     private FusedLocationProviderClient fusedLocationClient;
@@ -206,6 +218,9 @@ public class RouletteFragment extends Fragment {
             nameTextView.setText(barData.getName());
             distanceTextView.setText(barData.getDistance());
 
+            // Load image from Google Maps
+            updateBarCardWithImage(barImageView, barData);
+
             // Store the view for later reference
             barViews.add(barView);
 
@@ -338,7 +353,7 @@ public class RouletteFragment extends Fragment {
 
                     // Utiliser cet index pour afficher la popup
                     showBarResultDialog(originalBarIndex);
-                }, 100); // Délai pour stabilisation avant de calculer
+                }, 100); // Délai pour stabilisation avant de calcupler
             }
         });
 
@@ -403,6 +418,8 @@ public class RouletteFragment extends Fragment {
         private String name;
         private String distance;
         private String address;
+        private Bitmap image;
+        private String imageUrl;
 
         public BarData(String name, String distance) {
             this(name, distance, "");
@@ -412,6 +429,8 @@ public class RouletteFragment extends Fragment {
             this.name = name;
             this.distance = distance;
             this.address = address;
+            this.image = null;
+            this.imageUrl = null;
         }
 
         public String getName() {
@@ -424,6 +443,22 @@ public class RouletteFragment extends Fragment {
 
         public String getAddress() {
             return address;
+        }
+
+        public Bitmap getImage() {
+            return image;
+        }
+
+        public void setImage(Bitmap image) {
+            this.image = image;
+        }
+
+        public String getImageUrl() {
+            return imageUrl;
+        }
+
+        public void setImageUrl(String imageUrl) {
+            this.imageUrl = imageUrl;
         }
     }
 
@@ -549,5 +584,24 @@ public class RouletteFragment extends Fragment {
                 }
             }
         });
+    }
+
+    /**
+     * Update a single bar card with image (now uses local images)
+     */
+    private void updateBarCardWithImage(ImageView imageView, BarData barData) {
+        if (barData.getImage() != null) {
+            imageView.setImageBitmap(barData.getImage());
+            return;
+        }
+
+        // Use our local image provider instead of network scraping
+        GoogleMapsScraper.loadBarImage(barData.getName(), latitude, longitude, imageView);
+    }
+
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+        GoogleMapsScraper.shutdown();
     }
 }
