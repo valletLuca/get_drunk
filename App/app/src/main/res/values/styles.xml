@@ -107,14 +107,14 @@
         <item name="labelVisibilityMode">labeled</item>
         <item name="itemTextAppearanceActive">@style/BottomNavigationTextStyle</item>
         <item name="itemTextAppearanceInactive">@style/BottomNavigationTextStyle</item>
-        <item name="itemIconSize">28dp</item>
+        <item name="itemIconSize">40dp</item>
         <item name="elevation">12dp</item>
         <item name="itemPaddingTop">8dp</item>
         <item name="itemPaddingBottom">8dp</item>
     </style>
     
     <style name="BottomNavigationTextStyle">
-        <item name="android:textSize">12sp</item>
+        <item name="android:textSize">14sp</item>
         <item name="android:textStyle">bold</item>
         <item name="fontFamily">@font/inter_family</item>
         <item name="android:fontFamily">@font/inter_family</item>
