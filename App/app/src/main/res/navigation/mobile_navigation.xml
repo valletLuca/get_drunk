@@ -13,12 +13,31 @@
         android:id="@+id/navigation_roulette"
         android:name="fr.barathon.getdrunk.ui.roulette.RouletteFragment"
         android:label="Roulette"
-        tools:layout="@layout/fragment_roulette" />
+        tools:layout="@layout/fragment_roulette" >
+        <action
+            android:id="@+id/action_navigation_roulette_to_parametres"
+            app:destination="@id/parametres" />
+    </fragment>
 
     <fragment
         android:id="@+id/navigation_historique"
         android:name="fr.barathon.getdrunk.ui.historique.HistoriqueFragment"
         android:label="Historique"
-        tools:layout="@layout/fragment_historique" />
+        tools:layout="@layout/fragment_historique" >
+        <action
+            android:id="@+id/action_navigation_historique_to_parametres"
+            app:destination="@id/parametres" />
+    </fragment>
+    <fragment
+        android:id="@+id/parametres"
+        android:name="fr.barathon.getdrunk.parametres.Parametres"
+        android:label="Parametres" >
+        <action
+            android:id="@+id/action_parametres_to_navigation_roulette"
+            app:destination="@id/navigation_roulette" />
+        <action
+            android:id="@+id/action_parametres_to_navigation_historique"
+            app:destination="@id/navigation_historique" />
+    </fragment>
 
 </navigation>
