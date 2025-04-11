@@ -53,6 +53,7 @@ Les étapes du projet tuteuré T2 sont les suivantes :
   - [ ] L'implication T2 a permis d'améliorer le T4.
   - [x] Il y a eu un défaut d'implication T2.
 
+
 ## Grille d'évaluation T2 (à remplir par l'enseignant)
 
 - Objectivation des justifications
