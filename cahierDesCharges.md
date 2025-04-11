@@ -1,7 +1,7 @@
 # Cahier des Charges
 ### Objectifs pédagogiques
 
-Les objectifs pédagogiquesdu projet sont :
+Les objectifs pédagogiques du projet sont :
 - la découverte des lieux de sociabilisation nocturne en milieu urbain
 	l’application permet de découvrir de nouveaux endroits de sociabilisation et donc de nouvelles personnes pour possiblement élargir son cercle d’amis;
 - de mieux connaître les bars et établissements à proximité 
