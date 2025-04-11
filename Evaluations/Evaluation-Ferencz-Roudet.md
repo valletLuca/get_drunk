@@ -31,7 +31,6 @@ Les étapes du projet tuteuré T2 sont les suivantes :
 - Quelles conditions pour qu'un bar soit integré à l'application 
 - le slider n'est pas mentionné  dans le cahier des charges
 - "l’affichage des informations du bar (nom, adresse, heure d’ouverture, …)" --> mettre clairement toutes les informations à afficher
-- 
 # Propositions d'amélioration du jeu
 
 - rendre l'application compatible sur iOS
