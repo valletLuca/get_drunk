@@ -26,12 +26,17 @@ Les étapes du projet tuteuré T2 sont les suivantes :
 
 # Propositions d'amélioration du cahier des charges
 
-- Proposition 1
-- Proposition 2
+- Corriger toutes fautes et/ou erreurs de formatage (problème mineur)
+- Ajouter un glossaire pour définir certains termes (barathon, haptique, etc...)
+- Fonctionnalités :
+  - Ajouter des options de filtres (type de bar, prix moyen, etc...)
+- Sécurité/Contraintes de développement :
+  - Prévoir une section sur la RGPD
+  - Limite d'âge (demander date de naissance de l'user, voir même restreindre les comptes google mineurs (si via play store))
 
-# Propositions d'amélioration du jeu
-
-- Proposition 1
+# Propositions d'amélioration du je
+ 
+- Utliser une carte gratuite (Comme OpenStreetMap) à la place de Google Maps
 - Proposition 2
 
 ## Grille d'évaluation T2 (à remplir par les membres du groupe T4)
