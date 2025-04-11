@@ -16,7 +16,7 @@ GetDrunk est une application mobile qui permet de recenser les 10 bars les plus 
 ### Procédures d'installation et d'exécution
 
 - Autoriser les téléchargements externes ;
-- Télécharger le fichier apk [ici](Build/GetDrunk.apk)
+- Télécharger le fichier apk [ici](https://git.unistra.fr/barathoniens/t4/-/raw/master/Build/GetDrunk.apk?inline=false)
 - Lancer l'application mobile.
 
 ## Cahier des charges
