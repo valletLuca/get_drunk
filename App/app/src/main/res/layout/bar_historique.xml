@@ -15,6 +15,7 @@
         android:layout_marginStart="16dp"
         android:layout_marginTop="16dp"
         android:layout_marginEnd="16dp"
+        android:background="@color/white"
         app:cardBackgroundColor="@color/white"
         app:cardCornerRadius="16dp"
         app:cardElevation="0dp"
@@ -25,6 +26,7 @@
         <HorizontalScrollView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:background="@color/white"
             android:padding="15dp"
             android:paddingTop="16dp"
             android:paddingBottom="16dp"
@@ -33,6 +35,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
+                android:background="@color/white"
                 android:orientation="horizontal">
 
                 <!-- Repeated bar cards -->
@@ -54,6 +57,7 @@
                     android:layout_height="55dp"
                     android:layout_marginStart="16dp"
                     android:layout_marginEnd="16dp"
+                    android:background="@color/white"
                     android:gravity="center"
                     android:orientation="vertical">
 
@@ -61,6 +65,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
+                        android:background="@color/white"
                         android:text="Le Chariot"
                         android:textColor="#000000"
                         android:textSize="16sp" />
@@ -68,6 +73,7 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:background="@color/white"
                         android:text="Il y a x jours"
                         android:textColor="#666666"
                         android:textSize="12sp" />
