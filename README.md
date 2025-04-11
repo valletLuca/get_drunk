@@ -11,6 +11,8 @@ GetDrunk est une application mobile qui permet de recenser les 10 bars les plus 
 
 ### Captures d'écran
 
+![screen](screeshots/screenshot%20figma.png)
+
 ### Procédures d'installation et d'exécution
 
 - Autoriser les téléchargements externes ;
