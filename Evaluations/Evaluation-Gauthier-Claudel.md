@@ -30,7 +30,7 @@ Les étapes du projet tuteuré T2 sont les suivantes :
 - préciser tout les X minutes , notification toute les combiens de minutes ? , peut-être rajouter en paramétre 
 - comment est régler la distances , préciser idée du slider dans le Cahier des Charges
 - préciser comment est génerer le circuit de barhaton 
-- rajouter une explication des lieux que prend en charges l'appli
+- rajouter une explication des lieux que prend en charges l'appli ou ajouter en paramétres le style de lieux que on peut choisir
 
 # Propositions d'amélioration du jeu
 
@@ -106,6 +106,7 @@ Les étapes du projet tuteuré T2 sont les suivantes :
   - [ ] Julien Gossa n'est pas owner du dépôt GIT.
 
 Justifications :
+Les Committ on des nom claire t'elle que Update , Ajout , ADD , Fix
 
 ## Prototype
 - Installation
