@@ -192,3 +192,6 @@ Pour un exemple de ce qui est attenu, voir https://gitlab.unistra.fr/T234/t4-exe
 - Total d'item « Satisfaisant » (1 point) : 
 - Total d'item « Insatisfaisant » (0 point) :
 - total des points (sur 50) :
+
+
+L'evalutation n'a pas été réalisée par l'élève de A1
