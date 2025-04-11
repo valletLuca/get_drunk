@@ -1,7 +1,6 @@
 ### Objectifs pédagogiques
 
-
-Les objectifs pédagogiques sont :
+Les objectifs pédagogiquesdu projet sont :
 - la découverte des lieux de sociabilisation nocturne en milieu urbain
 	l’application permet de découvrir de nouveaux endroits de sociabilisation et donc de nouvelles personnes pour possiblement élargir son cercle d’amis;
 - de mieux connaître les bars et établissements à proximité 
@@ -14,13 +13,11 @@ Les objectifs pédagogiques sont :
 
 #### Références
 
-
 -[Lien vers google maps](https://www.google.fr/maps) 
 -[Lien vers les alcooliques anonymes](https://alcooliques-anonymes.fr/)
 
 
 ### Description des fonctionnalités
-
 
 Les fonctionnalités de l’application sont : 
 - le tirage au sort d’un bar parmi les 10 bars les plus proche
@@ -31,15 +28,38 @@ Les fonctionnalités de l’application sont :
 - l’application peut créer une boucle des bars pour votre prochain barathon
 
 
-#### Interface
+### Interface de l’application
+- **Message d’avertissement** :  
+  Lors du lancement de l’application, une fenêtre pop-up informe l’utilisateur que **l’abus d’alcool est dangereux pour la santé** et précise que **l’éditeur de l’application décline toute responsabilité quant aux actions des utilisateurs**.
 
+- **Navigation** :  
+  Une barre de navigation située en bas de l’écran permet d’accéder aux sections suivantes :
+  - **Accueil** (page principale)
+  - **Historique**
+  - **Création de circuit (Barathon)**
+  - **Profil utilisateur**
 
-Lors du lancement de l’application, un pop up nous rappelle que l’abus d’alcool est dangereux pour la santé et que nous ne sommes en aucun cas responsable des actions des utilisateurs. 
-Une fois dans l’application, la page principale est composée d’une roue ainsi qu’une barre de navigation qui permet de se déplacer vers l’historique des bars rendus par la roue.
-Dans cet historique vous trouverez les informations suivantes sur les bars : 
-- il y a combien de temps le bar a été visité
-- l’image du bar 
-- le nom du bar  
+- **Page principale (Accueil)** :  
+  Cette page contient une **roue interactive**. Lorsque l’utilisateur la fait tourner, un bar est sélectionné aléatoirement. Un pop-up s’affiche alors, présentant les **informations du bar sélectionné** : nom, adresse, et photo. Un bouton permet ensuite d’ouvrir directement l’itinéraire vers ce bar dans **Google Maps**.
+
+- **Page Historique** :  
+  Cette section affiche les derniers bars sélectionnés par la roue, accompagnés de leur **nom** et **photo**.  
+  Un bouton permet à l’utilisateur de **supprimer l’historique**.
+
+- **Page Profil utilisateur** :  
+  Cette page présente les **informations personnelles de l’utilisateur** : nom, prénom, nom d’utilisateur et adresse e-mail. Elle contient également :
+  - Un bouton pour **modifier le mot de passe**
+  - Un bouton pour **changer le nom d’utilisateur**
+
+- **Page Barathon** :  
+  Cette interface permet à l’utilisateur de **créer un circuit de bars** en spécifiant :
+  - Une heure de départ
+  - Un lieu de départ
+  - Le **nombre de bars** à inclure dans le circuit
+
+- **Page Paramètres** :  
+  Accessible depuis la page principale, cette page permet d’**activer ou désactiver les notifications**.
+
 
 
 #### Actions du joueur
@@ -78,3 +98,5 @@ Les actions du joueur sont les suivantes :
 - Ajouter des bars en favoris
 - Faire une roulette avec les bars préférés de l’utilisateur
 - Mettre des retours haptiques
+- choisir les bars parthème
+- 

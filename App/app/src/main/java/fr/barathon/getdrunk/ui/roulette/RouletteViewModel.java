@@ -11,7 +11,7 @@ import androidx.lifecycle.ViewModel;
 public class RouletteViewModel extends ViewModel {
 
     private final MutableLiveData<String> mText;
-    private final MutableLiveData<Float> maxDistance = new MutableLiveData<>(2.5f);
+    private final MutableLiveData<Float> maxDistance = new MutableLiveData<>(5f);
 
     public void setMaxDistance(float distance) {
         maxDistance.setValue(distance);
@@ -31,6 +31,6 @@ public class RouletteViewModel extends ViewModel {
     }
 
     public float getMaxDistanceValue() {
-        return maxDistance.getValue() != null ? maxDistance.getValue() : 2.5f;
+        return maxDistance.getValue() != null ? maxDistance.getValue() : 5f;
     }
 }
