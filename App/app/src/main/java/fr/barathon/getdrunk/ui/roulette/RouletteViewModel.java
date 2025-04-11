@@ -31,6 +31,6 @@ public class RouletteViewModel extends ViewModel {
     }
 
     public float getMaxDistanceValue() {
-        return maxDistance.getValue() != null ? maxDistance.getValue() : 2.5f;
+        return maxDistance.getValue() != null ? maxDistance.getValue() : 5f;
     }
 }
