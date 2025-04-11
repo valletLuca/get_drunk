@@ -26,13 +26,17 @@ Les étapes du projet tuteuré T2 sont les suivantes :
 
 # Propositions d'amélioration du cahier des charges
 
-- Proposition 1
-- Proposition 2
+- Dit au début qu’on a les horaires d’ouverture dans l’app, mais plus dit dans la suite 
+- Mieux expliquer le bouton pour réinitialiser la localisation 
+- Pourquoi c’est pas précisé dans les actions du joueur les boutons profile, paramètre, …
+- Manque un espace au début
+
 
 # Propositions d'amélioration du jeu
 
-- Proposition 1
-- Proposition 2
+- afficher un chargement durant la recuperations des infos sur le bar (roulette)
+- Ajouter un mode nuit, etznt que les barathons se font generalement le soir 
+- Créé des evenements publiques, afin de faire des barathons avec de nouvelles rencontres
 
 ## Grille d'évaluation T2 (à remplir par les membres du groupe T4)
 
