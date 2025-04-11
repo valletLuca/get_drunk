@@ -196,4 +196,7 @@ Pour un exemple de ce qui est attenu, voir https://gitlab.unistra.fr/T234/t4-exe
 - Total d'item « Excellent » (2 point) : 17
 - Total d'item « Satisfaisant » (1 point) :2 
 - Total d'item « Insatisfaisant » (0 point) :1
-- total des points (sur 50) :36/40
+- total des points (sur 50) :
+
+note t4:36/40
+note T2 = 7/8
