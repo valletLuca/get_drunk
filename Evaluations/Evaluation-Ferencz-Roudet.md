@@ -26,9 +26,11 @@ Les étapes du projet tuteuré T2 sont les suivantes :
 
 # Propositions d'amélioration du cahier des charges
 
+- comment le circuit de bars est-il généré ?
 - notification toutes les 30 minutes (partie descriptions des fonctionnalités), puis toutes les X minutes dans fonctionnalités avancées --> rester cohérent
-- 
-
+- explication sur quels lieux sont pris en charge
+- le slider n'est pas mentionné  dans le cahier des charges
+- "l’affichage des informations du bar (nom, adresse, heure d’ouverture, …)" --> mettre clairement toutes les informations à afficher
 # Propositions d'amélioration du jeu
 
 - rendre l'application compatible sur iOS
