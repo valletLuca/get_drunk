@@ -41,13 +41,17 @@ public class HistoriqueFragment extends Fragment {
 
         btnDeleteAll = root.findViewById(R.id.btnAcceptWarning3);
         btnDeleteAll.setOnClickListener(view -> {
-            AppDatabase db = Room.databaseBuilder(requireContext(),
-                            AppDatabase.class, "barathon_database")
-                    .fallbackToDestructiveMigration()
-                    .allowMainThreadQueries() // À éviter en production, utilisez plutôt AsyncTask ou LiveData
-                    .build();
-            db.historiqueDao().deleteAllHistoriques();
-            adapter.updateData(new ArrayList<>()); // Mettre à jour l'adaptateur avec une liste vide
+            DeleteHistoriqueBottomSheet bottomSheet = new DeleteHistoriqueBottomSheet();
+            bottomSheet.setListener(() -> {;
+                AppDatabase db = Room.databaseBuilder(requireContext(),
+                                AppDatabase.class, "barathon_database")
+                        .fallbackToDestructiveMigration()
+                        .allowMainThreadQueries() // À éviter en production, utilisez plutôt AsyncTask ou LiveData
+                        .build();
+                db.historiqueDao().deleteAllHistoriques();
+                adapter.updateData(new ArrayList<>()); // Mettre à jour l'adaptateur avec une liste vide
+            });
+            bottomSheet.show(getChildFragmentManager(), "DeleteHistoriqueBottomSheet");
         });
 
         recyclerView = root.findViewById(R.id.recycler_historique);
