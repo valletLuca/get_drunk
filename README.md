@@ -13,7 +13,7 @@ GetDrunk est une application mobile qui permet de recenser les 10 bars les plus 
 
 | Version initiale de l'affichage                             | Écran B - La liste des personnages             | 
 |:-----------------------------------------------------------:|:----------------------------------------------:|
-|![](screenshots/screenshot figma ancien design 2.png)        |![](screenshots/screenshot figma nouveau design.png)|
+|![](screenshots/screenshot_figma_ancien_design_2.png)        |![](screenshots/screenshot_figma_nouveau_design.png)|
 
 | Roulette : écran d'accueil                                  | Résultat de la roulette                        | 
 |:-----------------------------------------------------------:|:----------------------------------------------:|
@@ -21,7 +21,7 @@ GetDrunk est une application mobile qui permet de recenser les 10 bars les plus 
 
 | historique                                                  | Android studio                                 | 
 |:-----------------------------------------------------------:|:----------------------------------------------:|
-| ![](screenshots/historique.jpg)                             |![](screenshots/screen android studio.png)      |
+| ![](screenshots/historique.jpg)                             |![](screenshots/screen_android_studio.png)      |
 
 
 
